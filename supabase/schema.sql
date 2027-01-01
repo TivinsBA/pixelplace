@@ -10,6 +10,9 @@ create table if not exists public.pixel_tiles (
 );
 create index if not exists pixel_tiles_user_id_idx on public.pixel_tiles(user_id);
 alter table public.pixel_tiles enable row level security;
+-- Table privileges are separate from RLS policies.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.pixel_tiles to authenticated;
 drop policy if exists "Anyone can read pixels" on public.pixel_tiles;
 create policy "Anyone can read pixels" on public.pixel_tiles for select to authenticated using (true);
 drop policy if exists "Users can place pixels" on public.pixel_tiles;
