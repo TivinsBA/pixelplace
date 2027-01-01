@@ -1,8 +1,9 @@
-import "./auth.js?v=20270102v122";
-import { WorldMap } from "./world-map.js?v=20270102v122";
-import { COLORS } from "./palette.js?v=20270102v122";
-import { SharedPixels } from "./shared-pixels.js?v=20270102v122";
-import { supabase } from "./supabase.js?v=20270102v122";
+import "./auth.js?v=20270102v123";
+import { GameSystem } from "./game.js?v=20270102v123";
+import { WorldMap } from "./world-map.js?v=20270102v123";
+import { COLORS } from "./palette.js?v=20270102v123";
+import { SharedPixels } from "./shared-pixels.js?v=20270102v123";
+import { supabase } from "./supabase.js?v=20270102v123";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
@@ -22,6 +23,8 @@ window.addEventListener("unhandledrejection", event => {
   }
 });
 const map = new WorldMap($("world-canvas"), { width: 12000, height: 12000 });
+const game = new GameSystem(map);
+window.pixelplaceGame = game;
 let selected = 0, mode = "draw", shared = null;
 
 function toast(message, type = "info") {
@@ -109,14 +112,11 @@ $("zoom-in").addEventListener("click", () => map.zoomAtCenter(1.25));
 $("zoom-out").addEventListener("click", () => map.zoomAtCenter(.8));
 $("zoom-home").addEventListener("click", () => map.resetView());
 $("go-coordinates").addEventListener("click", () => { const x=Number($("coord-x").value), y=Number($("coord-y").value); if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=map.width||y>=map.height){toast("Координаты должны быть целыми числами от 0 до 11999.","error");return;} map.goTo(x,y); toast("Переход к X "+x+" · Y "+y,"success"); });
-$("brush-size").addEventListener("input", event => {
-  const size = Number(event.target.value);
-  $("brush-value").textContent = size + " px";
-  map.setBrush(size);
-});
 $("commit-pixels").addEventListener("click", () => {
   const count = map.pending.size;
   if (!count) return;
+  const available = game.getAvailablePixels();
+  if (count > available) return toast("Недостаточно пикселей. Доступно: " + available + ".", "error");
   if (!confirm("Закрасить выбранные пиксели? Будет опубликовано: " + count.toLocaleString("ru-RU") + ".")) return;
   if (!shared) return toast("Карта ещё не подключена. Пиксели пока не опубликованы.", "error");
   const committed = map.commitPending();
@@ -177,6 +177,7 @@ async function connectSession(session) {
     connectionTask = null;
     const previous = shared; shared = null;
     if (previous) await previous.stop();
+    void game.setUser(null);
     setConnection("Войди, чтобы рисовать", "offline");
     return;
   }
@@ -202,6 +203,7 @@ async function connectSession(session) {
 
     const instance = new SharedPixels(map, session.user);
     instance.onError = error => toast("Не удалось сохранить пиксели: " + error.message, "error");
+    instance.onGameState = state => game.setState(state);
     instance.onPixelCount = count => { const node=$("profile-pixels"); if(node) node.textContent=count.toLocaleString("ru-RU"); };
     instance.onRealtimeStatus = (state, error) => {
       if (generation !== connectionGeneration) return;
@@ -217,6 +219,7 @@ async function connectSession(session) {
         return;
       }
       shared = instance;
+      void game.setUser(session.user);
       setConnection(instance.realtimeConnected ? "Общая карта онлайн" : "Карта загружена · синхронизация", "online");
       toast("Карта загружена. Можно рисовать.", "success");
     } catch (error) {
