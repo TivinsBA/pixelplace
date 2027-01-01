@@ -56,3 +56,6 @@ html,body,#app{height:100%;min-height:0;overflow:hidden}
 #app #commit-pixels:disabled,#app #cancel-pixels:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.5)}
 #app #commit-pixels:not(:disabled){box-shadow:0 6px 22px rgba(49,214,164,.18)}
 #app .storage-note{line-height:1.45}
+
+/* Mobile ergonomics: move palette toggle below the top edge and keep zoomed map */
+@media(max-width:760px){#app .left-toggle{top:82px!important;bottom:auto!important;}}
