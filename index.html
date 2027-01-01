@@ -23,6 +23,7 @@
     <div class="map-label"><span class="map-label-dot"></span> EARTH · LIVE WORLD MAP</div>
     <div class="coordinates" id="coordinates">X 000 · Y 000</div>
     <div class="map-hint">Выбирай пиксели · затем подтверди закраску</div>
+    <div class="map-bottom-bar" id="map-bottom-bar"><div class="map-bottom-stats"><span>Выбрано <b id="pending-count">0</b></span><span>Доступно <b id="available-count">30</b></span></div><div class="map-bottom-actions"><button type="button" id="undo-pixel" title="Убрать последний выбранный пиксель" aria-label="Назад на один пиксель" disabled>↶</button><button type="button" id="commit-pixels" disabled>Закрасить</button><button type="button" id="cancel-pixels" title="Сбросить весь выбор" disabled>Сброс</button></div></div>
   </div>
 </section>
 <button class="dock-toggle left-toggle" id="palette-toggle" type="button" aria-label="Скрыть палитру" aria-expanded="true" title="Палитра"><span aria-hidden="true">◐</span></button>
@@ -41,7 +42,7 @@
   </div>
   <div class="dock-zoom"><button class="tool" id="zoom-out" type="button" aria-label="Уменьшить">−</button><span class="zoom-label" id="zoom-label">100%</span><button class="tool" id="zoom-in" type="button" aria-label="Увеличить">+</button><button class="tool" id="zoom-home" type="button" aria-label="Сбросить масштаб">◎</button></div>
   <div class="dock-section game-hud"><span class="eyebrow">ТВОЙ ПРОГРЕСС</span><div class="game-hud-main"><b id="game-pixels">30 / 30</b><span id="game-timer">+10 сек. до пикселя</span></div><div class="game-xp-track"><i id="game-xp-bar"></i></div><div class="game-hud-line"><span id="game-xp-label">Уровень 1</span><b id="game-xp">0 / 100</b></div><div class="game-hud-line"><span>Валюта</span><b>◈ <span id="game-coins">0</span></b></div></div>
-  <div class="dock-section"><span class="eyebrow">ПУБЛИКАЦИЯ ПИКСЕЛЕЙ</span><div class="stat-line"><span>Выбрано пикселей</span><b id="pending-count">0</b></div><button class="action-primary" id="commit-pixels" disabled>✓ Закрасить выбранное</button><button class="action-secondary" id="cancel-pixels" disabled>Отменить выбор</button><p class="storage-note">Сначала выбери пиксели на карте, затем подтверди публикацию.</p></div><div class="dock-section"><span class="eyebrow">ДЕЙСТВИЯ</span><button class="action-primary" id="export-map">↓ Экспортировать PNG</button><button class="action-secondary" id="clear-own">Очистить мои пиксели</button><p class="storage-note">Изменения синхронизируются с общей картой.</p></div>
+  <div class="dock-section"><span class="eyebrow">ДЕЙСТВИЯ</span><button class="action-primary" id="export-map">↓ Экспортировать PNG</button><button class="action-secondary" id="clear-own">Очистить мои пиксели</button><p class="storage-note">Изменения синхронизируются с общей картой.</p></div>
   <div class="dock-section coordinate-nav"><span class="eyebrow">ПЕРЕХОД ПО КООРДИНАТАМ</span><div class="coordinate-inputs"><label>X<input id="coord-x" type="number" min="0" max="11999" value="6000" inputmode="numeric"></label><label>Y<input id="coord-y" type="number" min="0" max="11999" value="6000" inputmode="numeric"></label></div><button class="action-primary" id="go-coordinates" type="button">⌖ Перейти</button><p class="storage-note">Координаты карты: от 0 до 11999.</p></div><div class="dock-section"><span class="eyebrow">СТАТИСТИКА</span><div class="stat-line"><span>Пикселей на карте</span><b id="stat-pixels">0</b></div><div class="stat-line"><span>Координаты</span><b id="stat-coords">—</b></div><div class="stat-line"><span>Режим</span><b id="stat-mode">Рисование</b></div></div>
 </aside>
 </main>
@@ -112,5 +113,5 @@ window.__pixelplaceBootTimer = setTimeout(function(){
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270102v123" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102v124" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
