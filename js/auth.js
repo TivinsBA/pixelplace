@@ -9,7 +9,23 @@ function showApp(user){currentUser=user;$("auth-screen").hidden=true;$("app").hi
 $("tab-register").onclick=()=>setMode("register");$("tab-login").onclick=()=>setMode("login");
 $("auth-close").onclick=()=>{if(currentUser)$("auth-screen").hidden=true;else message("Для работы с общей картой сначала войди в аккаунт.",true);};
 $("auth-form").addEventListener("submit",async e=>{e.preventDefault();const name=$("auth-username").value.trim();const password=$("auth-password").value;const contactEmail=$("auth-email").value.trim();if(!/^[a-zA-Z0-9_]{3,20}$/.test(name)){message("Логин: 3–20 символов, латиница, цифры или _.",true);return;}if(password.length<8){message("Пароль должен содержать минимум 8 символов.",true);return;}if(mode==="register"&&contactEmail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)){message("Проверь адрес почты.",true);return;}const btn=$("auth-submit");btn.disabled=true;message("Подключаемся…");let timer;try{const request=mode==="register"?supabase.auth.signUp({email:emailFor(name),password,options:{data:{username:name,contact_email:contactEmail||null}}}):supabase.auth.signInWithPassword({email:emailFor(name),password});const result=await Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Supabase не ответил за 15 секунд. Проверь интернет.")),15000);})]);if(result.error)throw result.error;if(mode==="register"&&!result.data.session){message("Аккаунт создан. Для входа отключи Confirm email в Supabase.",true);return;}if(result.data.session)showApp(result.data.session.user);else message("Не удалось получить сессию. Попробуй войти.",true);}catch(err){message(err.message||"Не удалось выполнить вход.",true);}finally{clearTimeout(timer);btn.disabled=false;}});
-export async function requireSession(){try{const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(session)showApp(session.user);else showAuth();}catch(e){showAuth();message("Не удалось проверить сессию: "+(e.message||"ошибка подключения"),true);}}
+export async function requireSession(){
+  let timer;
+  try {
+    const result = await Promise.race([
+      supabase.auth.getSession(),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Supabase не ответил за 10 секунд. Проверь интернет.")), 10000); })
+    ]);
+    clearTimeout(timer);
+    const { data: { session }, error } = result;
+    if (error) throw error;
+    if (session) showApp(session.user); else showAuth();
+  } catch (e) {
+    clearTimeout(timer);
+    showAuth();
+    message("Не удалось проверить сессию: " + (e.message || "ошибка подключения"), true);
+  }
+}
 $("profile-button").onclick=()=>{if(!currentUser)return showAuth();$("profile-modal").hidden=false;};
 $("profile-close").onclick=()=>{$("profile-modal").hidden=true;};
 $("profile-backdrop").onclick=()=>{$("profile-modal").hidden=true;};
