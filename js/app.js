@@ -105,6 +105,24 @@ $("clear-own").addEventListener("click", async () => {
 map.setColor(COLORS[0].hex);
 setMode("draw");
 map.setBrush(1);
+function setupDock(panelId, toggleId, closeId, side) {
+  const panel = $(panelId);
+  const toggle = $(toggleId);
+  const close = $(closeId);
+  const setOpen = open => {
+    panel.classList.toggle("is-hidden", !open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", (open ? "Скрыть " : "Показать ") + (side === "left" ? "палитру" : "инструменты"));
+    toggle.title = open ? "Скрыть панель" : "Показать панель";
+    toggle.classList.toggle("is-out", !open);
+  };
+  toggle.addEventListener("click", () => setOpen(panel.classList.contains("is-hidden")));
+  close.addEventListener("click", () => setOpen(false));
+  setOpen(true);
+}
+setupDock("palette-panel", "palette-toggle", "palette-close", "left");
+setupDock("tools-panel", "tools-toggle", "tools-close", "right");
+
 async function connectSession(session) {
   if (!session) {
     if (shared) await shared.stop();
