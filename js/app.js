@@ -1,8 +1,8 @@
-import { WorldMap } from "./world-map.js";
-import { COLORS } from "./palette.js";
-import { requireSession } from "./auth.js";
-import { SharedPixels } from "./shared-pixels.js";
-import { supabase } from "./supabase.js";
+import { WorldMap } from "./world-map.js?v=20270102";
+import { COLORS } from "./palette.js?v=20270102";
+import { requireSession } from "./auth.js?v=20270102";
+import { SharedPixels } from "./shared-pixels.js?v=20270102";
+import { supabase } from "./supabase.js?v=20270102";
 
 const $ = id => document.getElementById(id);
 const map = new WorldMap($("world-canvas"), { width: 720, height: 360 });
