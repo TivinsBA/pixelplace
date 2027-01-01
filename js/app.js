@@ -1,8 +1,8 @@
-import "./auth.js?v=20270107";
-import { WorldMap } from "./world-map.js?v=20270107";
-import { COLORS } from "./palette.js?v=20270107";
-import { SharedPixels } from "./shared-pixels.js?v=20270107";
-import { supabase } from "./supabase.js?v=20270107";
+import "./auth.js?v=20270108";
+import { WorldMap } from "./world-map.js?v=20270108";
+import { COLORS } from "./palette.js?v=20270108";
+import { SharedPixels } from "./shared-pixels.js?v=20270108";
+import { supabase } from "./supabase.js?v=20270108";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
