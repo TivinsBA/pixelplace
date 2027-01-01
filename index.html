@@ -48,7 +48,7 @@
 
 </div>
 
-<section id="auth-screen" class="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+<section id="auth-screen" class="auth-screen" hidden role="dialog" aria-modal="true" aria-labelledby="auth-title">
 <div class="auth-backdrop"></div><div class="auth-card">
 <button class="auth-close" id="auth-close" type="button" aria-label="Закрыть окно" title="Закрыть">×</button>
 <div class="auth-brand"><span class="brand-mark">P</span><div><b id="auth-title">Добро пожаловать</b><small>PIXELPLACE · WORLD CANVAS</small></div></div>
@@ -69,13 +69,23 @@
 <button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
 </div></section>
 <script>
+window.addEventListener("error", function(event){
+ if(event.target && event.target.tagName === "SCRIPT"){
+  const status=document.getElementById("connection-status");
+  if(status){status.textContent="Не загрузился модуль приложения";status.dataset.state="offline";}
+ }
+}, true);
+window.addEventListener("unhandledrejection", function(event){
+ const status=document.getElementById("connection-status");
+ if(status){status.textContent="Ошибка запуска: "+(event.reason?.message||"ошибка модуля");status.dataset.state="offline";}
+});
 window.__pixelplaceBootTimer = setTimeout(function(){
  const status=document.getElementById("connection-status");
  if(status && status.dataset.state==="loading"){
-  status.textContent="Запуск завис: проверь загрузку модулей и обнови страницу";
+  status.textContent="Запуск завис: модуль приложения не завершил загрузку";
   status.dataset.state="offline";
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270108" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102fix1" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
