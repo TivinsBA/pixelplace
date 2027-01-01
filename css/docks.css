@@ -223,3 +223,8 @@ html,body,#app{height:100%;min-height:0;overflow:hidden}
  .profile-meta-row{align-items:flex-start;flex-direction:column;gap:10px}
  .profile-connection{justify-content:flex-start;text-align:left}
 }
+
+
+/* Keep the community shortcuts behind blocking dialogs, especially welcome/auth */
+.community-bar{z-index:9!important}
+.auth-screen{z-index:100!important}
