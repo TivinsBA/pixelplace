@@ -187,3 +187,39 @@ html,body,#app{height:100%;min-height:0;overflow:hidden}
  .map-bottom-actions button{height:30px;min-width:29px;padding:0 7px;font-size:9px}
  .pixel-author-card{bottom:calc(54px + env(safe-area-inset-bottom))}
 }
+
+
+/* Profile connection status and desktop workspace refinement */
+.profile-meta-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:16px;padding-top:13px;border-top:1px solid #2a3e48}
+.profile-meta-row .profile-version{margin:0;padding:0;border:0;white-space:nowrap}
+.profile-connection{display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;color:#8df2cd;font-size:10px;font-weight:800;text-align:right}
+.profile-connection .status-dot{flex:0 0 7px}
+.profile-connection [data-state="loading"]{color:#f1d08a}
+.profile-connection [data-state="offline"]{color:#ffabb2}
+.profile-connection [data-state="offline"]~.status-dot{background:#ff858e;box-shadow:0 0 12px #ff858e80}
+.top-status{gap:0}
+.top-status .status-dot,.top-status [data-state]{display:none}
+@media(min-width:1100px){
+ #app>.topbar{padding-left:clamp(28px,4vw,72px);padding-right:clamp(28px,4vw,72px)}
+ #app .floating-dock{width:320px!important;padding:20px!important;border-radius:20px}
+ #app .tools-dock{width:340px!important}
+ #app .palette-dock .palette{grid-template-columns:repeat(9,minmax(0,1fr));gap:9px}
+ #app .dock-heading h2{font-size:19px}
+ #app .dock-tools .tool{height:72px}
+ #app .dock-section{margin-top:19px;padding-top:17px}
+ #app .community-bar{top:78px;gap:9px;padding:7px;border-radius:15px}
+ #app .community-bar button{padding:10px 16px;font-size:12px}
+ #app .map-label{top:18px;left:22px}
+ #app .coordinates{bottom:20px;left:22px}
+ #app .map-bottom-bar{bottom:22px}
+}
+@media(min-width:1500px){
+ #app .floating-dock{width:350px!important;padding:22px!important}
+ #app .tools-dock{width:370px!important}
+ #app .palette-dock .palette{grid-template-columns:repeat(10,minmax(0,1fr));gap:10px}
+ #app .dock-heading h2{font-size:20px}
+}
+@media(max-width:520px){
+ .profile-meta-row{align-items:flex-start;flex-direction:column;gap:10px}
+ .profile-connection{justify-content:flex-start;text-align:left}
+}
