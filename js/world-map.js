@@ -64,7 +64,14 @@ export class WorldMap {
       }
     }
     const name=feature.properties?.name || "";
-    const ru=COUNTRY_NAMES_RU[name] || name;
+    const alpha2 = feature.properties?.["ISO3166-1-Alpha-2"];
+    let localizedName = name;
+    try {
+      if (alpha2 && /^[A-Z]{2}$/.test(alpha2) && typeof Intl.DisplayNames === "function") {
+        localizedName = new Intl.DisplayNames(["ru"], { type: "region" }).of(alpha2) || name;
+      }
+    } catch {}
+    const ru=COUNTRY_NAMES_RU[name] || localizedName || name;
     return {path,name:ru,anchor:largest,area:largestArea};
   }
   resize() {
@@ -118,18 +125,38 @@ export class WorldMap {
           for(const polygon of polygons){c.beginPath();for(const ring of polygon)this.traceRing(c,ring);try{c.fill("evenodd");}catch{c.fill();}c.stroke();}
         }
       }
-      if (this.zoom >= 1.5) {
-        c.save(); c.textAlign="center"; c.textBaseline="middle";
-        c.font = `${Math.max(2.2, Math.min(7, 10 / v.s))}px system-ui, sans-serif`;
-        c.lineWidth = 2 / v.s; c.strokeStyle="rgba(8,24,29,.82)";
-        c.fillStyle="rgba(255,255,255,.92)";
-        for (const shape of this.countryShapes) {
-          const a=shape.anchor;
-          if(!a || a.width*v.s<24 || a.height*v.s<10 || a.area<8) continue;
-          if(a.x*v.s+v.x<0 || a.x*v.s+v.x>w || a.x*v.s+v.x>w || a.y*v.s+v.y<0 || a.y*v.s+v.y>h) continue;
-          const maxWidth=Math.max(16,Math.min(a.width*.9,110/v.s));
-          c.strokeText(shape.name,a.x,a.y,maxWidth);
-          c.fillText(shape.name,a.x,a.y,maxWidth);
+      if (this.zoom >= 0.85) {
+        c.save();
+        c.textAlign = "center";
+        c.textBaseline = "middle";
+        const fontPx = Math.max(8, Math.min(12, 8 + Math.log2(this.zoom + 1)));
+        c.font = `${fontPx / v.s}px system-ui, sans-serif`;
+        c.lineJoin = "round";
+        c.lineWidth = 2.8 / v.s;
+        c.strokeStyle = "rgba(8,24,29,.94)";
+        c.fillStyle = "rgba(255,255,255,.96)";
+        const placedLabels = [];
+        const labelShapes = [...this.countryShapes].sort((a, b) => b.area - a.area);
+        for (const shape of labelShapes) {
+          const a = shape.anchor;
+          if (!a || a.area < 8) continue;
+          const sx = a.x * v.s + v.x;
+          const sy = a.y * v.s + v.y;
+          if (sx < 0 || sx > w || sy < 0 || sy > h) continue;
+          const maxWidth = Math.max(20, Math.min(a.width * .9, 130 / v.s));
+          const measuredWidth = Math.min(c.measureText(shape.name).width, maxWidth) * v.s;
+          const labelHeight = fontPx * 1.35;
+          if (a.width * v.s < Math.max(26, measuredWidth * .78) || a.height * v.s < labelHeight * 1.1) continue;
+          const box = {
+            left: sx - measuredWidth / 2 - 3,
+            right: sx + measuredWidth / 2 + 3,
+            top: sy - labelHeight / 2 - 2,
+            bottom: sy + labelHeight / 2 + 2
+          };
+          if (placedLabels.some(p => box.left < p.right && box.right > p.left && box.top < p.bottom && box.bottom > p.top)) continue;
+          placedLabels.push(box);
+          c.strokeText(shape.name, a.x, a.y, maxWidth);
+          c.fillText(shape.name, a.x, a.y, maxWidth);
         }
         c.restore();
       }
