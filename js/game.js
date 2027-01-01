@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v124";
+import { supabase } from "./supabase.js?v=20270102v127";
 
 const $ = id => document.getElementById(id);
 const fmt = value => Number(value || 0).toLocaleString("ru-RU");
@@ -63,7 +63,7 @@ export class GameSystem {
     const regenButton=$("upgrade-regen");
     if(regenButton){regenButton.disabled=Number(s.regen_level)>=5;regenButton.textContent=Number(s.regen_level)>=5?"Максимум":"Улучшить · "+fmt(800*(Number(s.regen_level||0)+1))+" ◈";}
     const capacityButton=$("upgrade-capacity");
-    if(capacityButton){capacityButton.disabled=Number(s.capacity_level)>=5;capacityButton.textContent=Number(s.capacity_level)>=5?"Максимум":"Улучшить · "+fmt(1000*(Number(s.capacity_level||0)+1))+" ◈";}
+    if(capacityButton){capacityButton.disabled=Number(s.coins)<500;capacityButton.textContent="Улучшить · 500 ◈";}
 
   }
   applyOwnerBrush() {
