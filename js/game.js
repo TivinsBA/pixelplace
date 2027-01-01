@@ -41,12 +41,12 @@ export class GameSystem {
     }
     const current=this.getAvailablePixels();
     const put=(id,value)=>{const n=$(id);if(n)n.textContent=value;};
-    put("game-pixels",fmt(current)+" / "+fmt(s.max_pixels));
-    put("game-coins",fmt(s.coins));
-    put("game-level",String(s.level));
-    put("game-xp",fmt(s.xp)+" / "+fmt(s.next_xp));
-    put("game-xp-label","Уровень "+s.level);
-    const bar=$("game-xp-bar"); if(bar) bar.style.width=Math.min(100,100*Number(s.xp)/Math.max(1,Number(s.next_xp)))+"%";
+    put("game-pixels",fmt(current)+" / "+fmt(s.max_pixels)); put("economy-pixels",fmt(current)+" / "+fmt(s.max_pixels));
+    put("game-coins",fmt(s.coins)); put("economy-coins",fmt(s.coins));
+    put("game-level",String(s.level)); put("economy-level",String(s.level));
+    put("game-xp",fmt(s.xp)+" / "+fmt(s.next_xp)); put("economy-xp",fmt(s.xp)+" / "+fmt(s.next_xp));
+    put("game-xp-label","Уровень "+s.level); put("economy-xp-label","Уровень "+s.level);
+    const bar=$("game-xp-bar"); if(bar) bar.style.width=Math.min(100,100*Number(s.xp)/Math.max(1,Number(s.next_xp)))+"%"; const ebar=$("economy-xp-bar"); if(ebar) ebar.style.width=Math.min(100,100*Number(s.xp)/Math.max(1,Number(s.next_xp)))+"%";
     let remaining=0;
     if(current<Number(s.max_pixels)) {
       const elapsed=Math.max(0,Math.floor((Date.now()-new Date(s.last_regen_at).getTime())/1000));
