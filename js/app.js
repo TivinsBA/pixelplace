@@ -26,5 +26,4 @@ if(session){
  $("clear-own").onclick=async()=>{if(confirm("Удалить все пиксели своего аккаунта?")){try{await shared.clearMine()}catch(e){alert(e.message)}}};
 }
 refresh();
-const dialog=$("help-dialog");$("help-button").onclick=()=>dialog.showModal();$("close-help").onclick=$("got-it").onclick=()=>dialog.close();
-window.addEventListener("keydown",e=>{if(e.key==="Escape"&&dialog.open)dialog.close();});
+
