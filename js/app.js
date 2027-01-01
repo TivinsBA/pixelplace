@@ -1,8 +1,8 @@
-import "./auth.js?v=20270102v120";
-import { WorldMap } from "./world-map.js?v=20270102v120";
-import { COLORS } from "./palette.js?v=20270102v120";
-import { SharedPixels } from "./shared-pixels.js?v=20270102v120";
-import { supabase } from "./supabase.js?v=20270102v120";
+import "./auth.js?v=20270102v121";
+import { WorldMap } from "./world-map.js?v=20270102v121";
+import { COLORS } from "./palette.js?v=20270102v121";
+import { SharedPixels } from "./shared-pixels.js?v=20270102v121";
+import { supabase } from "./supabase.js?v=20270102v121";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
@@ -21,7 +21,7 @@ window.addEventListener("unhandledrejection", event => {
     console.error("PixelPlace async error:", event.reason);
   }
 });
-const map = new WorldMap($("world-canvas"), { width: 720, height: 360 });
+const map = new WorldMap($("world-canvas"), { width: 12000, height: 12000 });
 let selected = 0, mode = "draw", shared = null;
 
 function toast(message, type = "info") {
@@ -108,6 +108,7 @@ $("tool-picker").addEventListener("click", () => setMode("picker"));
 $("zoom-in").addEventListener("click", () => map.zoomAtCenter(1.25));
 $("zoom-out").addEventListener("click", () => map.zoomAtCenter(.8));
 $("zoom-home").addEventListener("click", () => map.resetView());
+$("go-coordinates").addEventListener("click", () => { const x=Number($("coord-x").value), y=Number($("coord-y").value); if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=map.width||y>=map.height){toast("Координаты должны быть целыми числами от 0 до 11999.","error");return;} map.goTo(x,y); toast("Переход к X "+x+" · Y "+y,"success"); });
 $("brush-size").addEventListener("input", event => {
   const size = Number(event.target.value);
   $("brush-value").textContent = size + " px";
@@ -201,6 +202,7 @@ async function connectSession(session) {
 
     const instance = new SharedPixels(map, session.user);
     instance.onError = error => toast("Не удалось сохранить пиксели: " + error.message, "error");
+    instance.onPixelCount = count => { const node=$("profile-pixels"); if(node) node.textContent=count.toLocaleString("ru-RU"); };
     instance.onRealtimeStatus = (state, error) => {
       if (generation !== connectionGeneration) return;
       if (state === "online") setConnection("Общая карта онлайн", "online");
