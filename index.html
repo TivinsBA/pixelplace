@@ -68,5 +68,14 @@
 <div class="profile-detail"><span>ЛОГИН</span><b id="profile-login">—</b></div><div class="profile-detail"><span>ПОЧТА ДЛЯ СВЯЗИ</span><b id="profile-email">Не указана</b></div>
 <button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
 </div></section>
-<script type="module" src="js/app.js?v=20270107"></script>
+<script>
+window.__pixelplaceBootTimer = setTimeout(function(){
+ const status=document.getElementById("connection-status");
+ if(status && status.textContent==="Запуск приложения…"){
+  status.textContent="Не удалось запустить JavaScript";
+  status.dataset.state="offline";
+ }
+},12000);
+</script>
+<script type="module" src="js/app.js?v=20270108" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
