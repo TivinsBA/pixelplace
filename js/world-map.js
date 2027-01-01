@@ -10,7 +10,8 @@ export class WorldMap {
     this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
     this.onChange = () => {}; this.onPointer = () => {}; this.onZoom = () => {};
-    this.onPixel = () => {}; this.onPick = () => {};
+    this.onPixel = () => {}; this.onPick = () => {}; this.onInspect = () => {};
+    this.authorNames = new Map(); this.holdTimer = null;
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(canvas.parentElement);
     this.bind(); this.resize();
@@ -111,6 +112,13 @@ export class WorldMap {
     this.draw(); this.onChange();
     return items.length;
   }
+  undoPendingPixel() {
+    const last = [...this.pending.keys()].pop();
+    if (!last) return false;
+    this.pending.delete(last);
+    this.draw(); this.onChange();
+    return true;
+  }
   cancelPending() {
     const count = this.pending.size;
     this.pending.clear();
@@ -119,11 +127,17 @@ export class WorldMap {
   }
   render() { this.draw(); this.onChange(); }
   setUserId(id) { this.userId = id; }
-  setRemotePixel(x, y, color, userId = null) {
+  setRemotePixel(x, y, color, userId = null, username = null) {
     const key = x + "," + y; this.pixels.set(key, color);
     if (userId) this.owners.set(key, userId); else this.owners.delete(key);
+    if (username) this.authorNames.set(key, username); else if (!userId) this.authorNames.delete(key);
   }
-  deleteRemotePixel(x, y) { const key = x + "," + y; this.pixels.delete(key); this.owners.delete(key); }
+  deleteRemotePixel(x, y) { const key = x + "," + y; this.pixels.delete(key); this.owners.delete(key); this.authorNames.delete(key); }
+  inspectAt(e) {
+    const p = this.point(e), key = p.x + "," + p.y, color = this.pixels.get(key);
+    if (!color) return;
+    this.onInspect({x:p.x,y:p.y,color,userId:this.owners.get(key)||null,username:this.authorNames.get(key)||"Неизвестный игрок"});
+  }
   pickAt(e) { const p = this.point(e), color = this.pixels.get(p.x + "," + p.y); if (color) this.onPick?.(color); }
   bind() {
     this.canvas.addEventListener("pointerdown", e => {
@@ -136,7 +150,18 @@ export class WorldMap {
           centerX: (pts[0].x + pts[1].x) / 2, centerY: (pts[0].y + pts[1].y) / 2 };
         this.drag = null; return;
       }
-      this.drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, button: e.button, pointerType: e.pointerType };
+      this.drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false, button: e.button, pointerType: e.pointerType, longPressed:false };
+      if (e.pointerType === "mouse" && e.button === 2) {
+        e.preventDefault(); this.inspectAt(e); this.drag = null; return;
+      }
+      if (e.pointerType !== "mouse" && e.button === 0) {
+        const startX=e.clientX,startY=e.clientY;
+        this.holdTimer=setTimeout(()=>{
+          if(this.drag && !this.drag.moved && this.drag.pointerType!=="mouse"){
+            this.drag.longPressed=true; this.inspectAt({clientX:startX,clientY:startY});
+          }
+        },520);
+      }
       if (e.pointerType === "mouse" && e.button === 0) {
         if (this.mode === "picker") this.pickAt(e); else this.paint(this.point(e));
       }
@@ -160,14 +185,17 @@ export class WorldMap {
       if (!this.drag || this.drag.pointerType !== e.pointerType) return;
       const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
       const total = Math.hypot(e.clientX - this.drag.startX, e.clientY - this.drag.startY);
-      if (this.drag.pointerType !== "mouse" && total > 5) this.drag.moved = true;
+      if (this.drag.pointerType !== "mouse" && total > 5) { this.drag.moved = true; clearTimeout(this.holdTimer); this.holdTimer=null; }
+      if (this.drag.pointerType === "mouse" && total > 5) { clearTimeout(this.holdTimer); this.holdTimer=null; }
+      if (this.drag.longPressed) { this.drag.x=e.clientX; this.drag.y=e.clientY; return; }
       if (this.drag.button === 1 || this.drag.button === 2 || e.buttons === 4 || e.shiftKey || (this.drag.pointerType !== "mouse" && this.drag.moved)) {
         this.offsetX += dx; this.offsetY += dy; this.draw();
       } else if (e.pointerType === "mouse" && e.buttons === 1 && this.mode !== "picker") this.paint(p);
       this.drag.x = e.clientX; this.drag.y = e.clientY;
     });
     const finish = e => {
-      if (this.drag && this.drag.pointerType !== "mouse" && this.pointers.size <= 1 && !this.drag.moved && this.drag.button === 0) {
+      clearTimeout(this.holdTimer); this.holdTimer=null;
+      if (this.drag && this.drag.pointerType !== "mouse" && this.pointers.size <= 1 && !this.drag.moved && !this.drag.longPressed && this.drag.button === 0) {
         if (this.mode === "picker") this.pickAt(e); else this.paint(this.point(e));
       }
       this.pointers.delete(e.pointerId); this.drag = null; this.pinch = null;
@@ -205,7 +233,7 @@ export class WorldMap {
   restore(data) {
     if (!data || !Array.isArray(data.pixels)) return;
     this.pixels = new Map(data.pixels.filter(([key, color]) => typeof key === "string" && typeof color === "string"));
-    this.owners.clear(); this.draw(); this.onChange();
+    this.owners.clear(); this.authorNames.clear(); this.draw(); this.onChange();
   }
   clear() { this.pixels.clear(); this.owners.clear(); this.pending.clear(); this.draw(); this.onChange(); }
   exportPNG() {
