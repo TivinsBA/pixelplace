@@ -5,7 +5,7 @@ export class WorldMap {
     this.ctx = canvas.getContext("2d", { alpha: false });
     if (!this.ctx) throw new Error("Браузер не смог создать холст карты.");
     this.width = width; this.height = height;
-    this.pixels = new Map(); this.owners = new Map(); this.userId = null;
+    this.pixels = new Map(); this.owners = new Map(); this.pending = new Map(); this.userId = null;
     this.zoom = 1; this.offsetX = 0; this.offsetY = 0;
     this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
@@ -96,6 +96,25 @@ export class WorldMap {
       const comma = key.indexOf(","), x = Number(key.slice(0, comma)), y = Number(key.slice(comma + 1));
       c.fillStyle = color; c.fillRect(x, y, 1, 1);
     }
+    // Pending pixels are a local preview only; they are not saved or broadcast.
+    for (const [key, pixel] of this.pending) {
+      const comma = key.indexOf(","), x = Number(key.slice(0, comma)), y = Number(key.slice(comma + 1));
+      if (pixel.erase) {
+        c.fillStyle = "rgba(255,255,255,.62)";
+        c.fillRect(x, y, 1, 1);
+        c.strokeStyle = "rgba(255,255,255,.9)";
+        c.lineWidth = .12 / this.zoom;
+        c.strokeRect(x, y, 1, 1);
+      } else {
+        c.fillStyle = pixel.color;
+        c.globalAlpha = .78;
+        c.fillRect(x, y, 1, 1);
+        c.globalAlpha = 1;
+        c.strokeStyle = "rgba(255,255,255,.8)";
+        c.lineWidth = .12 / this.zoom;
+        c.strokeRect(x, y, 1, 1);
+      }
+    }
     c.restore();
   }
   point(e) {
@@ -113,13 +132,35 @@ export class WorldMap {
       const key = x + "," + y;
       if (this.mode === "erase") {
         const owner = this.owners.get(key);
-        if (owner && this.userId && owner !== this.userId) continue;
-        this.pixels.delete(key); this.owners.delete(key); this.onPixel({ x, y, erase: true });
+        if (!owner || !this.userId || owner !== this.userId) continue;
+        this.pending.set(key, { x, y, erase: true });
       } else if (this.mode === "draw") {
-        this.pixels.set(key, this.color); this.owners.set(key, this.userId); this.onPixel({ x, y, color: this.color });
+        this.pending.set(key, { x, y, color: this.color });
       }
     }
     this.draw(); this.onChange();
+  }
+  commitPending() {
+    const items = [...this.pending.values()];
+    this.pending.clear();
+    for (const pixel of items) {
+      if (pixel.erase) {
+        this.pixels.delete(pixel.x + "," + pixel.y);
+        this.owners.delete(pixel.x + "," + pixel.y);
+      } else {
+        this.pixels.set(pixel.x + "," + pixel.y, pixel.color);
+        this.owners.set(pixel.x + "," + pixel.y, this.userId);
+      }
+      this.onPixel(pixel);
+    }
+    this.draw(); this.onChange();
+    return items.length;
+  }
+  cancelPending() {
+    const count = this.pending.size;
+    this.pending.clear();
+    this.draw(); this.onChange();
+    return count;
   }
   render() { this.draw(); this.onChange(); }
   setUserId(id) { this.userId = id; }
@@ -201,7 +242,7 @@ export class WorldMap {
     this.pixels = new Map(data.pixels.filter(([key, color]) => typeof key === "string" && typeof color === "string"));
     this.owners.clear(); this.draw(); this.onChange();
   }
-  clear() { this.pixels.clear(); this.owners.clear(); this.draw(); this.onChange(); }
+  clear() { this.pixels.clear(); this.owners.clear(); this.pending.clear(); this.draw(); this.onChange(); }
   exportPNG() {
     const out = document.createElement("canvas"); out.width = this.width; out.height = this.height;
     const c = out.getContext("2d"); c.fillStyle = "#123849"; c.fillRect(0, 0, this.width, this.height);
