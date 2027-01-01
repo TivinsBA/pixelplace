@@ -8,7 +8,7 @@ export class SharedPixels {
     this.queue = new Map();
     this.timer = null;
     this.username = user.user_metadata?.username || "Player";
-    this.closed = false;
+    this.closed = false;\n    this.onError = error => console.error(error);
   }
   async start() {
     const { data, error } = await supabase
@@ -65,7 +65,7 @@ export class SharedPixels {
       }
     } catch (error) {
       console.error("PixelPlace pixel sync failed:", error);
-      if (typeof this.map.showMessage === "function") this.map.showMessage("Ошибка синхронизации: " + error.message);
+      this.onError(error);
     }
   }
   async clearMine() {
