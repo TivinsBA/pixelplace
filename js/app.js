@@ -129,48 +129,65 @@ let connectionGeneration = 0;
 const bounded = (promise, ms, message) => {
   let timer;
   return Promise.race([
-    promise,
+    Promise.resolve(promise),
     new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })
   ]).finally(() => clearTimeout(timer));
 };
 async function connectSession(session) {
-  if (!session) {
+  if (!session?.user?.id) {
     connectionGeneration++;
     connectionUserId = null;
+    connectionTask = null;
     const previous = shared; shared = null;
     if (previous) await previous.stop();
     setConnection("Войди, чтобы рисовать", "offline");
     return;
   }
+
   const userId = session.user.id;
-  if (shared && !shared.closed && shared.user.id === userId) return;
+  if (shared && !shared.closed && shared.user.id === userId) {
+    setConnection(shared.realtimeConnected ? "Общая карта онлайн" : "Карта загружена · синхронизация", "online");
+    return;
+  }
   if (connectionTask && connectionUserId === userId) return connectionTask;
+
   const generation = ++connectionGeneration;
   connectionUserId = userId;
+  setConnection("Подключаем аккаунт к карте…", "loading");
+
   const task = (async () => {
-    const previous = shared; shared = null;
-    if (previous) await previous.stop();
+    const previous = shared;
+    shared = null;
+    if (previous) await bounded(previous.stop(), 5000, "Не удалось закрыть старое подключение.");
+
     const instance = new SharedPixels(map, session.user);
-    shared = instance;
     instance.onError = error => toast("Не удалось сохранить пиксели: " + error.message, "error");
     instance.onRealtimeStatus = (state, error) => {
+      if (generation !== connectionGeneration) return;
       if (state === "online") setConnection("Общая карта онлайн", "online");
       else if (error) console.warn("PixelPlace realtime:", error.message);
     };
-    setConnection("Загружаем карту…", "loading");
+
+    setConnection("Загружаем пиксели карты…", "loading");
     try {
-      await bounded(instance.start(), 45000, "Загрузка общей карты заняла больше 45 секунд. Проверь Supabase и интернет.");
-      if (generation !== connectionGeneration) { await instance.stop(); return; }
+      await bounded(instance.start(), 30000, "Supabase не загрузил пиксели за 30 секунд. Проверь права таблицы pixel_tiles и интернет.");
+      if (generation !== connectionGeneration) {
+        await instance.stop();
+        return;
+      }
+      shared = instance;
       setConnection(instance.realtimeConnected ? "Общая карта онлайн" : "Карта загружена · синхронизация", "online");
+      toast("Карта загружена. Можно рисовать.", "success");
     } catch (error) {
       console.error("PixelPlace sync error:", error);
       await instance.stop();
       if (generation !== connectionGeneration) return;
       if (shared === instance) shared = null;
-      setConnection("Нет соединения", "offline");
+      setConnection("Ошибка загрузки карты", "offline");
       toast("Карта не подключилась: " + (error.message || "неизвестная ошибка"), "error");
     }
   })();
+
   connectionTask = task;
   try { await task; }
   finally {
@@ -183,17 +200,22 @@ async function connectSession(session) {
 
 supabase.auth.onAuthStateChange((event, session) => {
   if (event === "INITIAL_SESSION") return;
-  setTimeout(() => { connectSession(session); }, 0);
+  setTimeout(() => { void connectSession(session); }, 0);
 });
+window.addEventListener("pixelplace:session", event => {
+  setTimeout(() => { void connectSession(event.detail || null); }, 0);
+});
+
+setConnection("Проверяем аккаунт…", "loading");
 try {
-  const { data: { session }, error } = await bounded(
+  const { data, error } = await bounded(
     supabase.auth.getSession(), 10000, "Supabase не ответил при проверке аккаунта."
   );
   if (error) throw error;
-  await connectSession(session);
+  await connectSession(data?.session || null);
 } catch (error) {
   console.error("PixelPlace session error:", error);
-  setConnection("Ошибка подключения", "offline");
+  setConnection("Ошибка проверки аккаунта", "offline");
   toast("Не удалось проверить аккаунт: " + error.message, "error");
 }
 refresh();
