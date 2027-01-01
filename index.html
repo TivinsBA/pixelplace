@@ -21,6 +21,7 @@
   <div class="canvas-wrap">
     <canvas id="world-canvas" aria-label="Общая пиксельная карта мира"></canvas>
     <div class="map-label"><span class="map-label-dot"></span> EARTH · LIVE WORLD MAP</div>
+    <div class="pixel-author-card" id="pixel-author-card" hidden><b id="pixel-author-name">Игрок</b><span id="pixel-author-meta">X 0 · Y 0</span></div>
     <div class="coordinates" id="coordinates">X 000 · Y 000</div>
     <div class="map-hint">Выбирай пиксели · затем подтверди закраску</div>
     <div class="map-bottom-bar" id="map-bottom-bar"><div class="map-bottom-stats"><span>Выбрано <b id="pending-count">0</b></span><span>Доступно <b id="available-count">30</b></span></div><div class="map-bottom-actions"><button type="button" id="undo-pixel" title="Убрать последний выбранный пиксель" aria-label="Назад на один пиксель" disabled>↶</button><button type="button" id="commit-pixels" disabled>Закрасить</button><button type="button" id="cancel-pixels" title="Сбросить весь выбор" disabled>Сброс</button></div></div>
