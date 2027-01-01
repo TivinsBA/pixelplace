@@ -108,7 +108,7 @@ map.setBrush(1);
 await requireSession();
 const { data: { session } } = await supabase.auth.getSession();
 if (session) {
-  shared = new SharedPixels(map, session.user);
+  shared = new SharedPixels(map, session.user);\n  shared.onError = error => toast("Ошибка синхронизации: " + error.message, "error");
   setConnection("Загрузка карты…", "loading");
   try {
     await shared.start();
