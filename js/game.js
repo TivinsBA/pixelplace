@@ -159,7 +159,7 @@ export class GameSystem {
       else current.innerHTML='<div class="clan-current-head"><b>'+escapeHtml(mine.name)+'</b><span>'+fmt(mine.total_pixels)+' px всего</span></div><p class="community-muted">'+fmt(mine.member_count)+' участников · '+(mine.my_role==="leader"?"Владелец":"Участник")+'</p>'
         +(mine.my_role==="leader"&&mine.invite_code?'<div class="clan-code"><span>КОД ВСТУПЛЕНИЯ</span><b>'+escapeHtml(mine.invite_code)+'</b><button data-clan-action="regen-code">Обновить код</button></div>':'')
         +'<button class="action-secondary" data-clan-action="leave">Покинуть клан</button>';
-      if(mine?.my_role==="owner") {
+      if(mine?.my_role==="leader") {
         current.innerHTML+='<div class="clan-members">'+(mine.members||[]).filter(m=>m.member_role!=="leader").map(m=>'<div class="clan-member"><span>'+escapeHtml(m.username)+'</span><button data-clan-action="kick" data-user-id="'+escapeHtml(m.user_id)+'">Исключить</button></div>').join("")+'</div>';
       }
     }
