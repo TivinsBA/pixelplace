@@ -1,1 +1,26 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PixelPlace</title><h1>PixelPlace</h1><p>Публикация проверка подключения.</p></html>
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111827"><title>PixelPlace — общая пиксельная карта</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="brand"><span class="logo">▦</span><div><b>PixelPlace</b><small>Твори на общей карте</small></div></div>
+<div class="stats"><span id="coords">X: 0 · Y: 0</span><span class="online">● ЛОКАЛЬНЫЙ РЕЖИМ</span></div></header>
+<main>
+<section class="toolbar">
+ <div class="toolrow"><button id="paint" class="active">✎ Рисовать</button><button id="erase">⌫ Ластик</button><button id="grid">▦ Сетка: ВКЛ</button></div>
+ <div class="toolrow"><label>Размер кисти <input id="brush" type="range" min="1" max="5" value="1"></label><button id="clear">Очистить</button><button id="export">Экспорт PNG</button></div>
+ <div class="palette" id="palette"></div>
+ <p class="hint">Нажми на клетку, чтобы поставить пиксель. Перетаскивай карту для перемещения, используй +/− для масштаба.</p>
+</section>
+<section class="workspace">
+ <div class="mapwrap" id="mapwrap"><canvas id="map"></canvas>
+ <div class="zoom"><button id="zin">＋</button><button id="zout">−</button><button id="home">⌖</button></div>
+ <div class="maptag">PIXEL WORLD / 256 × 256</div></div>
+ <aside><h3>Твоя мастерская</h3><div class="statbox"><span>Пикселей на карте</span><b id="count">0</b></div><div class="statbox"><span>Выбранный цвет</span><b id="colorname">Чёрный</b><i id="swatch"></i></div><div class="statbox"><span>Координаты</span><b id="coordside">0, 0</b></div><button class="wide" id="save">Сохранить карту</button><button class="wide secondary" id="load">Загрузить сохранение</button><p class="small">Сохранение хранится в браузере этого устройства.</p></aside>
+</section>
+</main><footer>PixelPlace · демо-песочница · Карта хранится локально на устройстве</footer>
+<script src="app.js"></script>
+</body></html>
