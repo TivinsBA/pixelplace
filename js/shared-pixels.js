@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270105";
+import { supabase } from "./supabase.js?v=20270106";
 
 const timeout = (promise, ms, message) => {
   let timer;
