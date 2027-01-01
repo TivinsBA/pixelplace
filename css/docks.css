@@ -1,0 +1,52 @@
+/* PixelPlace floating map workspace — loaded after legacy responsive styles */
+html,body,#app{height:100%;min-height:0;overflow:hidden}
+#app{display:flex;flex-direction:column}
+#app>.topbar{flex:0 0 64px;height:64px;min-height:64px}
+#app>.app-shell{position:relative!important;display:block!important;flex:1 1 auto;width:100%;height:auto!important;min-height:0!important;max-width:none;margin:0!important;padding:0!important;overflow:hidden!important}
+#app .map-stage{position:absolute!important;inset:0!important;order:initial!important;min-width:0;width:100%;height:100%;margin:0;border:0;border-radius:0;background:#0a2634}
+#app .canvas-wrap{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;overflow:hidden}
+#world-canvas{display:block;width:100%;height:100%;touch-action:none}
+#app .floating-dock{position:absolute!important;z-index:20;display:block!important;top:14px!important;bottom:14px!important;width:280px!important;max-width:calc(100vw - 76px);height:auto!important;max-height:calc(100% - 28px)!important;margin:0!important;padding:15px!important;overflow-y:auto;overscroll-behavior:contain;background:rgba(16,32,43,.96);border:1px solid #42606a;border-radius:17px;box-shadow:0 18px 65px #0008;backdrop-filter:blur(20px);transition:transform .22s ease,opacity .2s ease,visibility .2s}
+#app .palette-dock{left:14px!important;right:auto!important}
+#app .tools-dock{right:14px!important;left:auto!important;width:300px!important}
+#app .floating-dock.is-hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+#app .palette-dock.is-hidden{transform:translateX(calc(-100% - 24px))}
+#app .tools-dock.is-hidden{transform:translateX(calc(100% + 24px))}
+#app .dock-toggle{position:absolute!important;z-index:25;display:grid!important;place-items:center!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;width:42px!important;min-width:42px!important;max-width:42px!important;height:52px!important;min-height:52px!important;margin:0!important;padding:0!important;border:1px solid #42606a!important;background:#142a35!important;color:#6ce8bc!important;border-radius:12px!important;font-size:21px!important;line-height:1!important;box-shadow:0 8px 28px #0007}
+#app .left-toggle{left:0!important;right:auto!important;border-radius:0 12px 12px 0!important;border-left:0!important}
+#app .right-toggle{right:0!important;left:auto!important;border-radius:12px 0 0 12px!important;border-right:0!important}
+#app .dock-toggle span{display:block;line-height:1}
+#app .dock-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+#app .dock-heading h2{font-size:17px;margin:4px 0 0}
+#app .dock-close{display:grid;place-items:center;width:32px!important;min-width:32px;height:32px!important;padding:0;border:1px solid #344d57;border-radius:50%;background:#1b303a;color:#c5d5d7;font-size:22px;line-height:1}
+#app .palette-dock .palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+#app .palette-dock .swatch{width:100%;min-width:0;min-height:24px;aspect-ratio:1}
+#app .dock-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app .dock-tools .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:65px;min-width:0;border:1px solid #2b444e;border-radius:12px;background:#182c37;color:#a8bdc2}
+#app .dock-tools .tool span{font-size:21px}
+#app .dock-tools .tool b{font-size:10px}
+#app .dock-tools .tool.active{background:#1b443d;border-color:#51e0b0;color:#6ce8bc}
+#app .dock-zoom{display:flex;align-items:center;gap:8px;margin-top:12px}
+#app .dock-section{display:block;margin-top:15px;padding-top:13px;border-top:1px solid #2b424b}
+#app .map-label,#app .coordinates,#app .map-hint{z-index:2}
+@media(max-width:760px){
+ #app>.topbar{flex-basis:60px;height:60px;min-height:60px}
+ #app>.app-shell{height:auto!important}
+ #app .floating-dock{top:10px!important;bottom:auto!important;width:min(250px,calc(100vw - 68px))!important;max-height:min(55%,430px)!important;padding:12px!important;border-radius:15px}
+ #app .palette-dock{left:9px!important;right:auto!important}
+ #app .tools-dock{top:auto!important;bottom:10px!important;right:9px!important;left:auto!important;width:min(270px,calc(100vw - 68px))!important;max-height:min(67%,500px)!important}
+ #app .dock-toggle{top:auto!important;bottom:auto!important;transform:none!important;width:38px!important;min-width:38px!important;max-width:38px!important;height:44px!important;min-height:44px!important}
+ #app .left-toggle{top:12px!important;bottom:auto!important;left:0!important;right:auto!important}
+ #app .right-toggle{top:auto!important;bottom:12px!important;right:0!important;left:auto!important}
+ #app .palette-dock .palette{grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+ #app .palette-dock .swatch{min-height:19px}
+ #app .dock-heading{margin-bottom:10px}
+ #app .dock-heading h2{font-size:15px}
+ #app .dock-tools .tool{height:57px}
+ #app .dock-section{margin-top:10px;padding-top:9px}
+ #app .map-hint{display:none}
+}
+@media(max-width:390px){
+ #app .floating-dock{width:min(230px,calc(100vw - 66px))!important}
+ #app .tools-dock{width:min(250px,calc(100vw - 66px))!important}
+}
