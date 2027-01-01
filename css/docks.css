@@ -75,3 +75,9 @@ html,body,#app{height:100%;min-height:0;overflow:hidden}
 .profile-version{margin-top:18px;padding-top:14px;border-top:1px solid #2b424b;color:#9bb2b8;font-size:12px}
 .profile-version b{color:#8df2cd;font-variant-numeric:tabular-nums}
 @media(max-width:520px){#admin-button{padding:7px 9px;font-size:10px}.admin-stats{grid-template-columns:1fr 1fr}}
+
+/* Coordinate jump controls */
+.coordinate-nav .coordinate-inputs{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.coordinate-nav .coordinate-inputs label{display:flex;flex-direction:column;gap:5px;color:#9bb2b8;font-size:11px;font-weight:800}
+.coordinate-nav input{width:100%;min-width:0;box-sizing:border-box;padding:10px;border:1px solid #36545f;border-radius:9px;background:#0d202a;color:#e5f4f2;font:700 14px Manrope,sans-serif}
+.coordinate-nav #go-coordinates{width:100%}
