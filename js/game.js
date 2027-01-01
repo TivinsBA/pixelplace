@@ -36,12 +36,13 @@ export class GameSystem {
   renderState() {
     const s=this.state;
     if(!s) {
+      const available=$("available-count");if(available)available.textContent="0";
       for(const id of ["game-pixels","game-coins","game-level","game-xp","game-xp-label","game-timer"]) {const n=$(id);if(n)n.textContent="—";}
       return;
     }
     const current=this.getAvailablePixels();
     const put=(id,value)=>{const n=$(id);if(n)n.textContent=value;};
-    put("game-pixels",fmt(current)+" / "+fmt(s.max_pixels)); put("economy-pixels",fmt(current)+" / "+fmt(s.max_pixels));
+    put("game-pixels",fmt(current)+" / "+fmt(s.max_pixels)); put("available-count",fmt(current)); put("economy-pixels",fmt(current)+" / "+fmt(s.max_pixels));
     put("game-coins",fmt(s.coins)); put("economy-coins",fmt(s.coins));
     put("game-level",String(s.level)); put("economy-level",String(s.level));
     put("game-xp",fmt(s.xp)+" / "+fmt(s.next_xp)); put("economy-xp",fmt(s.xp)+" / "+fmt(s.next_xp));
