@@ -165,3 +165,25 @@ html,body,#app{height:100%;min-height:0;overflow:hidden}
  .upgrade-list button{max-width:none;width:100%}
  .clan-code{flex-wrap:wrap}
 }
+
+/* Compact always-visible map action strip */
+.map-bottom-bar{position:absolute;z-index:18;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 18px);padding:7px 9px;border:1px solid #45636c;border-radius:13px;background:rgba(8,22,30,.94);box-shadow:0 7px 24px #0008;backdrop-filter:blur(14px);color:#dcebea}
+.map-bottom-stats{display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:10px;color:#a8c0c3}
+.map-bottom-stats b{margin-left:3px;color:#8df2cd;font-size:12px;font-variant-numeric:tabular-nums}
+.map-bottom-actions{display:flex;align-items:center;gap:5px}
+.map-bottom-actions button{height:31px;min-width:34px;padding:0 10px;border:1px solid #3c5962;border-radius:8px;background:#1a3039;color:#dcebea;font-size:10px;font-weight:850}
+.map-bottom-actions #undo-pixel{font-size:19px;padding:0 9px}
+.map-bottom-actions #commit-pixels{border-color:#3e9b7c;background:#17513f;color:#a1f3d4}
+.map-bottom-actions #cancel-pixels{background:#26343a;color:#a9bec0}
+.map-bottom-actions button:disabled{opacity:.35}
+.pixel-author-card{position:absolute;z-index:19;left:50%;bottom:calc(62px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:calc(100% - 24px);padding:9px 13px;border:1px solid #42616a;border-radius:10px;background:rgba(8,22,30,.96);box-shadow:0 5px 20px #0008;backdrop-filter:blur(12px);pointer-events:none}
+.pixel-author-card[hidden]{display:none}
+.pixel-author-card b{overflow:hidden;color:#8df2cd;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.pixel-author-card span{color:#a5bec0;font-size:9px;white-space:nowrap}
+@media(max-width:520px){
+ .map-bottom-bar{gap:7px;padding:6px 7px;bottom:calc(7px + env(safe-area-inset-bottom))}
+ .map-bottom-stats{gap:7px;font-size:9px}
+ .map-bottom-stats b{font-size:11px}
+ .map-bottom-actions button{height:30px;min-width:29px;padding:0 7px;font-size:9px}
+ .pixel-author-card{bottom:calc(54px + env(safe-area-inset-bottom))}
+}
