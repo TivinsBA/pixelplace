@@ -80,7 +80,13 @@ COLORS.forEach((color, index) => {
   $("palette").append(button);
 });
 setColor(0);
-map.onChange = refresh;
+map.onChange = () => {
+  refresh();
+  const count = map.pending.size;
+  if ($("pending-count")) $("pending-count").textContent = count.toLocaleString("ru-RU");
+  if ($("commit-pixels")) $("commit-pixels").disabled = count === 0;
+  if ($("cancel-pixels")) $("cancel-pixels").disabled = count === 0;
+};
 map.onPointer = ({ x, y }) => {
   $("coordinates").textContent = `X ${String(x).padStart(3, "0")} · Y ${String(y).padStart(3, "0")}`;
   $("stat-coords").textContent = x + ", " + y;
@@ -104,6 +110,18 @@ $("brush-size").addEventListener("input", event => {
   const size = Number(event.target.value);
   $("brush-value").textContent = size + " px";
   map.setBrush(size);
+});
+$("commit-pixels").addEventListener("click", () => {
+  const count = map.pending.size;
+  if (!count) return;
+  if (!confirm("Закрасить выбранные пиксели? Будет опубликовано: " + count.toLocaleString("ru-RU") + ".")) return;
+  if (!shared) return toast("Карта ещё не подключена. Пиксели пока не опубликованы.", "error");
+  const committed = map.commitPending();
+  toast("Отправлено на общую карту: " + committed.toLocaleString("ru-RU") + " пикс.", "success");
+});
+$("cancel-pixels").addEventListener("click", () => {
+  const count = map.cancelPending();
+  toast("Выбор отменён (" + count.toLocaleString("ru-RU") + ").");
 });
 $("export-map").addEventListener("click", () => map.exportPNG());
 $("clear-own").addEventListener("click", async () => {
