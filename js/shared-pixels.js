@@ -11,7 +11,7 @@ const timeout = (promise, ms, message) => {
 export class SharedPixels {
   constructor(map, user) {
     this.map = map; this.user = user; this.channel = null;
-    this.queue = new Map(); this.timer = null; this.closed = false;
+    this.queue = new Map(); this.timer = null; this.pollTimer = null; this.closed = false; this.lastSyncAt = new Date(Date.now() - 1000).toISOString();
     this.loading = true; this.pendingEvents = [];
     this.username = user.user_metadata?.username || "Player";
     this.onError = error => console.error(error);
@@ -52,6 +52,8 @@ export class SharedPixels {
       for (const payload of this.pendingEvents) this.applyRealtime(payload);
       this.pendingEvents = []; this.loading = false;
       this.map.render();
+      this.lastSyncAt = new Date().toISOString();
+      this.scheduleRefresh();
       // The map REST query is the essential connection. Realtime is optional:
       // a blocked WebSocket must not leave the whole app in a loading state.
       return () => this.stop();
@@ -59,6 +61,42 @@ export class SharedPixels {
       this.loading = false;
       await this.stop();
       throw error;
+    }
+  }
+  scheduleRefresh() {
+    clearTimeout(this.pollTimer);
+    if (this.closed) return;
+    this.pollTimer = setTimeout(() => this.refreshChanges(), 15000);
+  }
+  async refreshChanges() {
+    if (this.closed || this.loading) return;
+    const since = new Date(new Date(this.lastSyncAt).getTime() - 1000).toISOString();
+    try {
+      let from = 0;
+      const pageSize = 1000;
+      let newest = this.lastSyncAt;
+      while (!this.closed) {
+        const { data, error } = await timeout(
+          supabase.from("pixel_tiles").select("x,y,color,user_id,updated_at")
+            .gt("updated_at", since).order("updated_at", { ascending: true })
+            .range(from, from + pageSize - 1),
+          12000, "Не удалось обновить карту за 12 секунд."
+        );
+        if (error) throw error;
+        for (const pixel of data || []) {
+          this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
+          if (pixel.updated_at && pixel.updated_at > newest) newest = pixel.updated_at;
+        }
+        if (!data || data.length < pageSize) break;
+        from += pageSize;
+      }
+      this.lastSyncAt = new Date(Math.max(Date.now(), new Date(newest).getTime())).toISOString();
+      this.map.render();
+    } catch (error) {
+      console.warn("PixelPlace periodic refresh:", error);
+      this.onRealtimeStatus?.("offline", error);
+    } finally {
+      this.scheduleRefresh();
     }
   }
   applyRealtime(payload) {
@@ -111,7 +149,7 @@ export class SharedPixels {
   }
   async stop() {
     if (this.closed) return;
-    this.closed = true; clearTimeout(this.timer); this.queue.clear();
+    this.closed = true; clearTimeout(this.timer); clearTimeout(this.pollTimer); this.queue.clear();
     if (this.map.onPixel === this.pixelHandler) this.map.onPixel = () => {};
     if (this.channel) {
       try { await timeout(supabase.removeChannel(this.channel), 4000, ""); } catch {}
