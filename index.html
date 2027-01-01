@@ -6,7 +6,7 @@
 <title>PixelPlace — World Canvas</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/map.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/docks.css?v=3">
+<link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/map.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/docks.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -15,6 +15,7 @@
 <div class="top-status"><span class="status-dot"></span><span id="connection-status" data-state="loading">Запуск приложения…</span><span class="status-divider"></span><span id="pixel-count">0 пикселей</span></div>
 <div class="user-menu"><button id="admin-button" class="admin-button" type="button" hidden>⚙ Админ-панель</button><span id="user-name">Гость</span><button id="profile-button" class="avatar" type="button" aria-label="Открыть профиль" title="Профиль"><span id="avatar-letter">?</span></button></div>
 </header>
+<div class="community-bar"><button type="button" data-open-community="economy">⚡ Экономика</button><button type="button" data-open-community="leaderboard">🏆 Лидеры</button><button type="button" data-open-community="clans">⚑ Кланы</button></div>
 <main class="app-shell">
 <section class="map-stage" aria-label="Общая карта мира">
   <div class="canvas-wrap">
@@ -29,8 +30,6 @@
   <div class="dock-heading"><div><span class="eyebrow">ЦВЕТА</span><h2>Палитра</h2></div><button class="dock-close" id="palette-close" type="button" aria-label="Скрыть палитру">×</button></div>
   <div class="selected-color"><span id="selected-swatch"></span><div><small>ВЫБРАННЫЙ ЦВЕТ</small><b id="selected-color-name">Угольный</b></div><code id="selected-hex">#18212B</code></div>
   <div class="palette" id="palette"></div>
-  <div class="brush-row"><label for="brush-size">Размер кисти</label><output id="brush-value">1 px</output></div>
-  <input id="brush-size" class="range" type="range" min="1" max="8" value="1">
 </aside>
 <button class="dock-toggle right-toggle" id="tools-toggle" type="button" aria-label="Скрыть инструменты" aria-expanded="true" title="Инструменты"><span aria-hidden="true">☷</span></button>
 <aside class="floating-dock tools-dock" id="tools-panel" aria-label="Инструменты карты">
@@ -41,6 +40,7 @@
     <button class="tool" id="tool-picker" type="button" title="Пипетка"><span>⌖</span><b>Пипетка</b></button>
   </div>
   <div class="dock-zoom"><button class="tool" id="zoom-out" type="button" aria-label="Уменьшить">−</button><span class="zoom-label" id="zoom-label">100%</span><button class="tool" id="zoom-in" type="button" aria-label="Увеличить">+</button><button class="tool" id="zoom-home" type="button" aria-label="Сбросить масштаб">◎</button></div>
+  <div class="dock-section game-hud"><span class="eyebrow">ТВОЙ ПРОГРЕСС</span><div class="game-hud-main"><b id="game-pixels">30 / 30</b><span id="game-timer">+10 сек. до пикселя</span></div><div class="game-xp-track"><i id="game-xp-bar"></i></div><div class="game-hud-line"><span id="game-xp-label">Уровень 1</span><b id="game-xp">0 / 100</b></div><div class="game-hud-line"><span>Валюта</span><b>◈ <span id="game-coins">0</span></b></div></div>
   <div class="dock-section"><span class="eyebrow">ПУБЛИКАЦИЯ ПИКСЕЛЕЙ</span><div class="stat-line"><span>Выбрано пикселей</span><b id="pending-count">0</b></div><button class="action-primary" id="commit-pixels" disabled>✓ Закрасить выбранное</button><button class="action-secondary" id="cancel-pixels" disabled>Отменить выбор</button><p class="storage-note">Сначала выбери пиксели на карте, затем подтверди публикацию.</p></div><div class="dock-section"><span class="eyebrow">ДЕЙСТВИЯ</span><button class="action-primary" id="export-map">↓ Экспортировать PNG</button><button class="action-secondary" id="clear-own">Очистить мои пиксели</button><p class="storage-note">Изменения синхронизируются с общей картой.</p></div>
   <div class="dock-section coordinate-nav"><span class="eyebrow">ПЕРЕХОД ПО КООРДИНАТАМ</span><div class="coordinate-inputs"><label>X<input id="coord-x" type="number" min="0" max="11999" value="6000" inputmode="numeric"></label><label>Y<input id="coord-y" type="number" min="0" max="11999" value="6000" inputmode="numeric"></label></div><button class="action-primary" id="go-coordinates" type="button">⌖ Перейти</button><p class="storage-note">Координаты карты: от 0 до 11999.</p></div><div class="dock-section"><span class="eyebrow">СТАТИСТИКА</span><div class="stat-line"><span>Пикселей на карте</span><b id="stat-pixels">0</b></div><div class="stat-line"><span>Координаты</span><b id="stat-coords">—</b></div><div class="stat-line"><span>Режим</span><b id="stat-mode">Рисование</b></div></div>
 </aside>
@@ -65,8 +65,8 @@
 <div class="modal-backdrop" id="profile-backdrop"></div><div class="profile-card">
 <div class="profile-head"><div><span class="eyebrow">АККАУНТ PIXELPLACE</span><h2 id="profile-title">Твой профиль</h2></div><button id="profile-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
 <div class="profile-identity"><div class="profile-avatar" id="profile-avatar-letter">?</div><div><b id="profile-username">Игрок</b><small>Участник PixelPlace</small></div></div>
-<div class="profile-detail"><span>ЛОГИН</span><b id="profile-login">—</b></div><div class="profile-detail"><span>ПОЧТА ДЛЯ СВЯЗИ</span><b id="profile-email">Не указана</b></div><div class="profile-detail"><span>МОИ ПИКСЕЛИ НА КАРТЕ</span><b id="profile-pixels">Загрузка…</b></div>
-<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-version">Версия сайта: <b id="site-version">0.121</b></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
+<div class="profile-detail"><span>ЛОГИН</span><b id="profile-login">—</b></div><div class="profile-detail"><span>ПОЧТА ДЛЯ СВЯЗИ</span><b id="profile-email">Не указана</b></div><div class="profile-detail"><span>МОИ ПИКСЕЛИ НА КАРТЕ</span><b id="profile-pixels">Загрузка…</b></div><div class="profile-detail"><span>ДАТА РЕГИСТРАЦИИ</span><b id="profile-created">—</b></div><div class="profile-detail" id="profile-clan-row" hidden><span>КЛАН</span><b><button type="button" id="profile-clan-link" class="text-link">—</button></b></div>
+<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-version">Версия сайта: <b id="site-version">0.123</b></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
 </div></section>
 
 <section id="admin-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
@@ -74,8 +74,25 @@
 <div class="profile-head"><div><span class="eyebrow">PIXELPLACE · OWNER CONTROL</span><h2 id="admin-title">Панель владельца</h2></div><button id="admin-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
 <p class="admin-intro">Доступ владельца подтверждён.</p>
 <div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.121</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
-<p class="admin-note">Вы вошли как владелец PixelPlace. Этот раздел доступен только аккаунту qeo.</p>
+<div id="owner-brush-control" class="owner-brush-control" hidden><label for="owner-brush-size">Размер кисти владельца <b id="owner-brush-value">1 px</b></label><input id="owner-brush-size" type="range" min="1" max="8" step="1" value="1"><small>Только владелец может рисовать кистью до 8 пикселей.</small></div><div class="admin-users"><h3>Пользователи PixelPlace</h3><div id="admin-user-list"><p class="community-muted">Нажми, чтобы загрузить список.</p></div></div><p class="admin-note">Панель владельца доступна только аккаунту qeo.</p>
 </div></section>
+<section id="community-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="community-title">
+<div class="modal-backdrop" id="community-backdrop"></div><div class="profile-card community-card">
+<div class="profile-head"><div><span class="eyebrow">PIXELPLACE · COMMUNITY</span><h2 id="community-title">Экономика и сообщество</h2></div><button id="community-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
+<nav class="community-tabs"><button data-community-tab="economy" class="selected">Магазин</button><button data-community-tab="leaderboard">Лидеры</button><button data-community-tab="clans">Кланы</button></nav>
+<section data-community-pane="economy">
+<div class="economy-summary"><div><small>ПИКСЕЛИ</small><b id="game-pixels">30 / 30</b></div><div><small>ВАЛЮТА</small><b>◈ <span id="game-coins">0</span></b></div><div><small>УРОВЕНЬ</small><b id="game-level">1</b></div></div>
+<div class="economy-xp"><div><span id="game-xp-label">Уровень 1</span><b id="game-xp">0 / 100</b></div><div class="game-xp-track"><i id="game-xp-bar"></i></div><small>За каждый размещённый пиксель: +1 XP и +5 валюты. Следующий уровень: +5 к лимиту и 500 валюты.</small></div>
+<h3>Купить пиксели</h3><div class="shop-grid"><article><b>+10 пикселей</b><strong>100 ◈</strong><button id="shop-buy-10">Купить</button></article><article><b>+50 пикселей</b><strong>400 ◈</strong><button id="shop-buy-50">Купить</button></article></div>
+<h3>Улучшения</h3><div class="upgrade-list"><article><div><b>Быстрое восстановление</b><small>Сокращает интервал на 1 секунду, максимум 5 уровней.</small><small>Уровень: <span id="regen-level">0</span> · Сейчас: <span id="regen-speed">10 сек.</span></small></div><button id="upgrade-regen">Улучшить · от 800 ◈</button></article><article><div><b>Увеличение лимита</b><small>Постоянно добавляет +5 к запасу пикселей.</small><small>Уровень: <span id="capacity-level">0</span> · Лимит: <span id="capacity-value">30</span></small></div><button id="upgrade-capacity">Улучшить · от 1000 ◈</button></article></div>
+</section>
+<section data-community-pane="leaderboard" hidden><div class="community-switch"><button id="leaderboard-players" class="selected">Игроки</button><button id="leaderboard-clans">Кланы</button></div><p class="community-muted">Рейтинг считается по общему количеству размещённых пикселей.</p><div id="leaderboard-list"></div></section>
+<section data-community-pane="clans" hidden>
+<div id="my-clan-card" class="my-clan-card"><p class="community-muted">Загрузка клана…</p></div>
+<div id="clan-list-view"><h3>Создать клан</h3><form id="clan-create-form" class="clan-form"><input id="clan-name" minlength="3" maxlength="24" required placeholder="Название клана"><input id="clan-description" maxlength="160" placeholder="Описание (необязательно)"><button type="submit">Создать клан</button></form><h3>Вступить по коду</h3><form id="clan-join-form" class="clan-form join-form"><input id="clan-code-input" maxlength="8" minlength="8" required placeholder="8-значный код"><button type="submit">Вступить</button></form><h3>Все кланы</h3><div id="clan-list"><p class="community-muted">Загрузка…</p></div></div><div id="clan-detail" hidden></div>
+</section>
+</div></section>
+<section id="preview-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="preview-name"><div class="modal-backdrop" id="preview-backdrop"></div><div class="profile-card preview-card"><div class="profile-head"><div><span class="eyebrow">ПРОФИЛЬ ИГРОКА</span><h2 id="preview-name">Игрок</h2></div><button id="preview-close" class="modal-close" type="button">×</button></div><div class="profile-detail"><span>УРОВЕНЬ</span><b id="preview-level">—</b></div><div class="profile-detail"><span>ВСЕГО ПИКСЕЛЕЙ</span><b id="preview-total">—</b></div><div class="profile-detail"><span>ДАТА РЕГИСТРАЦИИ</span><b id="preview-created">—</b></div><button id="preview-clan-link" class="action-secondary" hidden>Открыть клан</button></div></section>
 <script>
 window.addEventListener("error", function(event){
  if(event.target && event.target.tagName === "SCRIPT"){
@@ -95,5 +112,5 @@ window.__pixelplaceBootTimer = setTimeout(function(){
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270102v122" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102v123" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
