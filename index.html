@@ -71,8 +71,8 @@
 <script>
 window.__pixelplaceBootTimer = setTimeout(function(){
  const status=document.getElementById("connection-status");
- if(status && status.textContent==="Запуск приложения…"){
-  status.textContent="Не удалось запустить JavaScript";
+ if(status && status.dataset.state==="loading"){
+  status.textContent="Запуск завис: проверь загрузку модулей и обнови страницу";
   status.dataset.state="offline";
  }
 },12000);
