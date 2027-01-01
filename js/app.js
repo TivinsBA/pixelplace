@@ -1,5 +1,5 @@
 import "./auth.js?v=20270102v124";
-import { GameSystem } from "./game.js?v=20270102v123";
+import { GameSystem } from "./game.js?v=20270102v124";
 import { WorldMap } from "./world-map.js?v=20270102v123";
 import { COLORS } from "./palette.js?v=20270102v123";
 import { SharedPixels } from "./shared-pixels.js?v=20270102v123";
@@ -92,7 +92,6 @@ map.onChange = () => {
   if ($("commit-pixels")) $("commit-pixels").disabled = count === 0;
   if ($("cancel-pixels")) $("cancel-pixels").disabled = count === 0;
   if ($("undo-pixel")) $("undo-pixel").disabled = count === 0;
-  if ($("undo-pixel")) $("undo-pixel").disabled = count === 0;
   if ($("available-count")) $("available-count").textContent = game.getAvailablePixels().toLocaleString("ru-RU");
 };
 map.onPointer = ({ x, y }) => {
@@ -115,6 +114,7 @@ map.onPick = hex => {
   const index = COLORS.findIndex(color => color.hex.toLowerCase() === hex.toLowerCase());
   if (index >= 0) setColor(index);
 };
+$("undo-pixel")?.addEventListener("click", () => map.undoPendingPixel());
 $("tool-draw").addEventListener("click", () => setMode("draw"));
 $("tool-erase").addEventListener("click", () => setMode("erase"));
 $("tool-picker").addEventListener("click", () => setMode("picker"));
