@@ -105,20 +105,34 @@ $("clear-own").addEventListener("click", async () => {
 map.setColor(COLORS[0].hex);
 setMode("draw");
 map.setBrush(1);
-await requireSession();
-const { data: { session } } = await supabase.auth.getSession();
-if (session) {
-  shared = new SharedPixels(map, session.user);\n  shared.onError = error => toast("Ошибка синхронизации: " + error.message, "error");
+async function connectSession(session) {
+  if (!session) {
+    if (shared) await shared.stop();
+    shared = null;
+    setConnection("Войди, чтобы рисовать", "offline");
+    return;
+  }
+  if (shared && shared.user.id === session.user.id) return;
+  if (shared) await shared.stop();
+  shared = new SharedPixels(map, session.user);
+  shared.onError = error => toast("Ошибка синхронизации: " + error.message, "error");
   setConnection("Загрузка карты…", "loading");
   try {
     await shared.start();
     setConnection("Общая карта онлайн", "online");
   } catch (error) {
     console.error("PixelPlace sync error:", error);
+    await shared.stop();
+    shared = null;
     setConnection("Нет соединения", "offline");
-    toast("Не удалось подключиться к общей карте. Проверь таблицу pixel_tiles и политики RLS в Supabase.", "error");
+    toast("Не удалось подключиться к общей карте: " + error.message, "error");
   }
-} else {
-  setConnection("Войди, чтобы рисовать", "offline");
 }
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  setTimeout(() => { connectSession(session); }, 0);
+});
+await requireSession();
+const { data: { session } } = await supabase.auth.getSession();
+await connectSession(session);
 refresh();
