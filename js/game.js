@@ -59,6 +59,11 @@ export class GameSystem {
     put("capacity-level",String(s.capacity_level||0));
     put("regen-speed",Number(s.regen_seconds||10)+" сек.");
     put("capacity-value",fmt(s.max_pixels));
+    const regenButton=$("upgrade-regen");
+    if(regenButton){regenButton.disabled=Number(s.regen_level)>=5;regenButton.textContent=Number(s.regen_level)>=5?"Максимум":"Улучшить · "+fmt(800*(Number(s.regen_level||0)+1))+" ◈";}
+    const capacityButton=$("upgrade-capacity");
+    if(capacityButton){capacityButton.disabled=Number(s.capacity_level)>=5;capacityButton.textContent=Number(s.capacity_level)>=5?"Максимум":"Улучшить · "+fmt(1000*(Number(s.capacity_level||0)+1))+" ◈";}
+
   }
   applyOwnerBrush() {
     const controls=$("owner-brush-control");
