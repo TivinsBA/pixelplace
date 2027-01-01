@@ -41,12 +41,12 @@ export class SharedPixels {
       let offset = 0;
       const pageSize = 1000;
       while (!this.closed) {
-        const query = supabase.from("pixel_tiles").select("x,y,color,user_id")
+        const query = supabase.from("pixel_tiles").select("x,y,color,user_id,username")
           .order("x", { ascending: true }).order("y", { ascending: true })
           .range(offset, offset + pageSize - 1);
         const { data, error } = await timeout(query, 15000, "Supabase не ответил при загрузке пикселей.");
         if (error) throw error;
-        for (const pixel of data || []) this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
+        for (const pixel of data || []) this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id, pixel.username);
         if (!data || data.length < pageSize) break;
         offset += pageSize;
         if (offset > 500000) throw new Error("Слишком много пикселей для одной загрузки. Нужна поэтапная загрузка карты.");
@@ -87,7 +87,7 @@ export class SharedPixels {
       let newest = this.lastSyncAt;
       while (!this.closed) {
         const { data, error } = await timeout(
-          supabase.from("pixel_tiles").select("x,y,color,user_id,updated_at")
+          supabase.from("pixel_tiles").select("x,y,color,user_id,username,updated_at")
             .gt("updated_at", since).order("updated_at", { ascending: true })
             .range(from, from + pageSize - 1),
           12000, "Не удалось обновить карту за 12 секунд."
@@ -129,7 +129,7 @@ export class SharedPixels {
       if (error) throw error;
       const found = new Set((data || []).map(p => p.x + "," + p.y));
       for (const p of items) if (!found.has(p.x + "," + p.y)) this.map.deleteRemotePixel(p.x,p.y);
-      for (const p of data || []) this.map.setRemotePixel(p.x,p.y,p.color,p.user_id);
+      for (const p of data || []) this.map.setRemotePixel(p.x,p.y,p.color,p.user_id,p.username);
       this.map.render();
     } catch (restoreError) { console.warn("Could not restore rejected local pixels:",restoreError); }
   }
