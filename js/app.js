@@ -123,34 +123,74 @@ function setupDock(panelId, toggleId, closeId, side) {
 setupDock("palette-panel", "palette-toggle", "palette-close", "left");
 setupDock("tools-panel", "tools-toggle", "tools-close", "right");
 
+let connectionTask = null;
+let connectionUserId = null;
+let connectionGeneration = 0;
+const bounded = (promise, ms, message) => {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(message)), ms); })
+  ]).finally(() => clearTimeout(timer));
+};
 async function connectSession(session) {
   if (!session) {
-    if (shared) await shared.stop();
-    shared = null;
+    connectionGeneration++;
+    connectionUserId = null;
+    const previous = shared; shared = null;
+    if (previous) await previous.stop();
     setConnection("Войди, чтобы рисовать", "offline");
     return;
   }
-  if (shared && shared.user.id === session.user.id) return;
-  if (shared) await shared.stop();
-  shared = new SharedPixels(map, session.user);
-  shared.onError = error => toast("Ошибка синхронизации: " + error.message, "error");
-  setConnection("Загрузка карты…", "loading");
-  try {
-    await shared.start();
-    setConnection("Общая карта онлайн", "online");
-  } catch (error) {
-    console.error("PixelPlace sync error:", error);
-    await shared.stop();
-    shared = null;
-    setConnection("Нет соединения", "offline");
-    toast("Не удалось подключиться к общей карте: " + error.message, "error");
+  const userId = session.user.id;
+  if (shared && !shared.closed && shared.user.id === userId) return;
+  if (connectionTask && connectionUserId === userId) return connectionTask;
+  const generation = ++connectionGeneration;
+  connectionUserId = userId;
+  const task = (async () => {
+    const previous = shared; shared = null;
+    if (previous) await previous.stop();
+    const instance = new SharedPixels(map, session.user);
+    shared = instance;
+    instance.onError = error => toast("Не удалось сохранить пиксели: " + error.message, "error");
+    setConnection("Подключаем карту…", "loading");
+    try {
+      await bounded(instance.start(), 45000, "Загрузка общей карты заняла больше 45 секунд. Проверь Supabase и интернет.");
+      if (generation !== connectionGeneration) { await instance.stop(); return; }
+      setConnection("Общая карта онлайн", "online");
+    } catch (error) {
+      console.error("PixelPlace sync error:", error);
+      await instance.stop();
+      if (generation !== connectionGeneration) return;
+      if (shared === instance) shared = null;
+      setConnection("Нет соединения", "offline");
+      toast("Карта не подключилась: " + (error.message || "неизвестная ошибка"), "error");
+    }
+  })();
+  connectionTask = task;
+  try { await task; }
+  finally {
+    if (generation === connectionGeneration) {
+      connectionTask = null;
+      connectionUserId = null;
+    }
   }
 }
 
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
+  if (event === "INITIAL_SESSION") return;
   setTimeout(() => { connectSession(session); }, 0);
 });
 await requireSession();
-const { data: { session } } = await supabase.auth.getSession();
-await connectSession(session);
+try {
+  const { data: { session }, error } = await bounded(
+    supabase.auth.getSession(), 10000, "Supabase не ответил при проверке аккаунта."
+  );
+  if (error) throw error;
+  await connectSession(session);
+} catch (error) {
+  console.error("PixelPlace session error:", error);
+  setConnection("Ошибка подключения", "offline");
+  toast("Не удалось проверить аккаунт: " + error.message, "error");
+}
 refresh();
