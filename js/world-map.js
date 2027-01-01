@@ -6,7 +6,7 @@ export class WorldMap {
     if (!this.ctx) throw new Error("Браузер не смог создать холст карты.");
     this.width = width; this.height = height;
     this.pixels = new Map(); this.owners = new Map(); this.pending = new Map(); this.userId = null;
-    this.zoom = 1; this.offsetX = 0; this.offsetY = 0;
+    this.zoom = window.matchMedia("(max-width: 760px)").matches ? 2.15 : 1.35; this.offsetX = 0; this.offsetY = 0;
     this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
     this.countries = []; this.geoReady = false; this.geoError = null;
