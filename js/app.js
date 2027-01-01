@@ -1,8 +1,8 @@
-import "./auth.js?v=20270102fix1";
-import { WorldMap } from "./world-map.js?v=20270102fix1";
-import { COLORS } from "./palette.js?v=20270102fix1";
-import { SharedPixels } from "./shared-pixels.js?v=20270102fix1";
-import { supabase } from "./supabase.js?v=20270102fix1";
+import "./auth.js?v=20270102fix2";
+import { WorldMap } from "./world-map.js?v=20270102fix2";
+import { COLORS } from "./palette.js?v=20270102fix2";
+import { SharedPixels } from "./shared-pixels.js?v=20270102fix2";
+import { supabase } from "./supabase.js?v=20270102fix2";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
@@ -65,8 +65,10 @@ function refresh() {
   $("stat-pixels").textContent = count.toLocaleString("ru-RU");
 }
 function setConnection(text, state = "online") {
-  $("connection-status").textContent = text;
-  $("connection-status").dataset.state = state;
+  const status = $("connection-status");
+  if (!status) { console.error("PixelPlace: отсутствует #connection-status"); return; }
+  status.textContent = text;
+  status.dataset.state = state;
 }
 COLORS.forEach((color, index) => {
   const button = document.createElement("button");
