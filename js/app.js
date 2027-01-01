@@ -1,4 +1,4 @@
-import "./auth.js?v=20270102v123";
+import "./auth.js?v=20270102v124";
 import { GameSystem } from "./game.js?v=20270102v123";
 import { WorldMap } from "./world-map.js?v=20270102v123";
 import { COLORS } from "./palette.js?v=20270102v123";
@@ -91,6 +91,9 @@ map.onChange = () => {
   if ($("pending-count")) $("pending-count").textContent = count.toLocaleString("ru-RU");
   if ($("commit-pixels")) $("commit-pixels").disabled = count === 0;
   if ($("cancel-pixels")) $("cancel-pixels").disabled = count === 0;
+  if ($("undo-pixel")) $("undo-pixel").disabled = count === 0;
+  if ($("undo-pixel")) $("undo-pixel").disabled = count === 0;
+  if ($("available-count")) $("available-count").textContent = game.getAvailablePixels().toLocaleString("ru-RU");
 };
 map.onPointer = ({ x, y }) => {
   $("coordinates").textContent = `X ${String(x).padStart(3, "0")} · Y ${String(y).padStart(3, "0")}`;
@@ -100,6 +103,13 @@ map.onZoom = zoom => {
   const label = Math.round(zoom * 100) + "%";
   $("zoom-label").textContent = label;
   if ($("footer-zoom")) $("footer-zoom").textContent = label;
+};
+map.onInspect = info => {
+  const card=$("pixel-author-card"); if(!card)return;
+  $("pixel-author-name").textContent=info.username||"Неизвестный игрок";
+  $("pixel-author-meta").textContent=`X ${info.x} · Y ${info.y} · ${info.color.toUpperCase()}`;
+  card.hidden=false; clearTimeout(window.pixelAuthorTimer);
+  window.pixelAuthorTimer=setTimeout(()=>{card.hidden=true;},3200);
 };
 map.onPick = hex => {
   const index = COLORS.findIndex(color => color.hex.toLowerCase() === hex.toLowerCase());
