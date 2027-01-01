@@ -15,7 +15,7 @@ create policy "Anyone can read pixels" on public.pixel_tiles for select to authe
 drop policy if exists "Users can place pixels" on public.pixel_tiles;
 create policy "Users can place pixels" on public.pixel_tiles for insert to authenticated with check (auth.uid() = user_id);
 drop policy if exists "Users can update own pixels" on public.pixel_tiles;
-create policy "Users can update own pixels" on public.pixel_tiles for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "Users can update own pixels" on public.pixel_tiles for update to authenticated using (true) with check (auth.uid() = user_id);
 drop policy if exists "Users can erase own pixels" on public.pixel_tiles;
 create policy "Users can erase own pixels" on public.pixel_tiles for delete to authenticated using (auth.uid() = user_id);
 do $$ begin alter publication supabase_realtime add table public.pixel_tiles; exception when duplicate_object then null; end $$;
