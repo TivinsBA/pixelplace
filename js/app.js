@@ -2,28 +2,123 @@ import { WorldMap } from "./world-map.js";
 import { COLORS } from "./palette.js";
 import { requireSession } from "./auth.js";
 import { SharedPixels } from "./shared-pixels.js";
-const $=id=>document.getElementById(id);
-const map=new WorldMap($("world-canvas"),{width:720,height:360});
+import { supabase } from "./supabase.js";
+
+const $ = id => document.getElementById(id);
+const map = new WorldMap($("world-canvas"), { width: 720, height: 360 });
+let selected = 0, mode = "draw", shared = null;
+
+function toast(message, type = "info") {
+  let node = $("app-toast");
+  if (!node) {
+    node = document.createElement("div");
+    node.id = "app-toast";
+    node.className = "app-toast";
+    node.setAttribute("role", "status");
+    document.body.append(node);
+  }
+  node.textContent = message;
+  node.dataset.type = type;
+  node.classList.add("visible");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => node.classList.remove("visible"), 3200);
+}
+function setMode(next) {
+  mode = next;
+  map.setMode(next);
+  $("tool-draw").classList.toggle("active", next === "draw");
+  $("tool-erase").classList.toggle("active", next === "erase");
+  $("tool-picker").classList.toggle("active", next === "picker");
+  $("stat-mode").textContent = next === "draw" ? "Рисование" : next === "erase" ? "Ластик" : "Пипетка";
+}
+function setColor(index) {
+  selected = index;
+  const color = COLORS[index];
+  map.setColor(color.hex);
+  $("selected-swatch").style.background = color.hex;
+  $("selected-color-name").textContent = color.name;
+  $("selected-hex").textContent = color.hex;
+  document.querySelectorAll(".swatch").forEach((el, i) => {
+    el.classList.toggle("selected", i === index);
+    el.setAttribute("aria-pressed", String(i === index));
+  });
+}
+function refresh() {
+  const count = map.size;
+  $("pixel-count").textContent = count.toLocaleString("ru-RU") + " пикселей";
+  $("stat-pixels").textContent = count.toLocaleString("ru-RU");
+}
+function setConnection(text, state = "online") {
+  $("connection-status").textContent = text;
+  $("connection-status").dataset.state = state;
+}
+COLORS.forEach((color, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "swatch";
+  button.style.background = color.hex;
+  button.title = color.name + " " + color.hex;
+  button.setAttribute("aria-label", "Цвет " + color.name);
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => setColor(index));
+  $("palette").append(button);
+});
+setColor(0);
+map.onChange = refresh;
+map.onPointer = ({ x, y }) => {
+  $("coordinates").textContent = `X ${String(x).padStart(3, "0")} · Y ${String(y).padStart(3, "0")}`;
+  $("stat-coords").textContent = x + ", " + y;
+};
+map.onZoom = zoom => {
+  const label = Math.round(zoom * 100) + "%";
+  $("zoom-label").textContent = label;
+  $("footer-zoom").textContent = label;
+};
+map.onPick = hex => {
+  const index = COLORS.findIndex(color => color.hex.toLowerCase() === hex.toLowerCase());
+  if (index >= 0) setColor(index);
+};
+$("tool-draw").addEventListener("click", () => setMode("draw"));
+$("tool-erase").addEventListener("click", () => setMode("erase"));
+$("tool-picker").addEventListener("click", () => setMode("picker"));
+$("zoom-in").addEventListener("click", () => map.zoomAtCenter(1.25));
+$("zoom-out").addEventListener("click", () => map.zoomAtCenter(.8));
+$("zoom-home").addEventListener("click", () => map.resetView());
+$("brush-size").addEventListener("input", event => {
+  const size = Number(event.target.value);
+  $("brush-value").textContent = size + " px";
+  map.setBrush(size);
+});
+$("export-map").addEventListener("click", () => map.exportPNG());
+$("clear-own").addEventListener("click", async () => {
+  if (!shared) return toast("Сначала подключись к аккаунту.", "error");
+  if (!confirm("Удалить все пиксели, которые ты разместил?")) return;
+  const button = $("clear-own");
+  button.disabled = true;
+  try {
+    await shared.clearMine();
+    toast("Твои пиксели удалены.", "success");
+  } catch (error) {
+    toast("Не удалось очистить пиксели: " + error.message, "error");
+  } finally { button.disabled = false; }
+});
+map.setColor(COLORS[0].hex);
+setMode("draw");
+map.setBrush(1);
 await requireSession();
-let selected=0,mode="draw",brush=1;
-function setMode(next){mode=next; $("tool-draw").classList.toggle("active",mode==="draw");$("tool-erase").classList.toggle("active",mode==="erase");$("tool-picker").classList.toggle("active",mode==="picker");$("stat-mode").textContent=mode==="draw"?"Рисование":mode==="erase"?"Ластик":"Пипетка";}
-function setColor(i){selected=i;const c=COLORS[i];map.setColor(c.hex);$("selected-swatch").style.background=c.hex;$("selected-color-name").textContent=c.name;$("selected-hex").textContent=c.hex;document.querySelectorAll(".swatch").forEach((el,n)=>el.classList.toggle("selected",n===i));}
-function refresh(){const n=map.size;$("pixel-count").textContent=n+" пикселей";$("stat-pixels").textContent=n.toLocaleString("ru-RU");}
-const palette=$("palette");COLORS.forEach((c,i)=>{const b=document.createElement("button");b.className="swatch";b.style.background=c.hex;b.title=c.name;b.setAttribute("aria-label",c.name);b.addEventListener("click",()=>setColor(i));palette.append(b)});setColor(0);
-map.onChange=refresh;map.onPointer=({x,y})=>{$("coordinates").textContent=`X ${String(x).padStart(3,"0")} · Y ${String(y).padStart(3,"0")}`;$("stat-coords").textContent=x+", "+y;};
-map.onZoom=z=>{$("zoom-label").textContent=Math.round(z*100)+"%";$("footer-zoom").textContent=Math.round(z*100)+"%";};
-map.setColor(COLORS[selected].hex);map.setMode(mode);map.onPick=hex=>{const i=COLORS.findIndex(c=>c.hex.toLowerCase()===hex.toLowerCase());if(i>=0)setColor(i)};
-$("tool-draw").onclick=()=>{setMode("draw");map.setMode(mode)};$("tool-erase").onclick=()=>{setMode("erase");map.setMode(mode)};$("tool-picker").onclick=()=>{setMode("picker");map.setMode(mode)};
-$("zoom-in").onclick=()=>map.zoomAtCenter(1.25);$("zoom-out").onclick=()=>map.zoomAtCenter(.8);$("zoom-home").onclick=()=>map.resetView();
-$("brush-size").oninput=e=>{brush=+e.target.value;$("brush-value").textContent=brush+" px";map.setBrush(brush)};
-$("export-map").onclick=()=>map.exportPNG();$("clear-map").onclick=()=>{if(confirm("Очистить все пиксели на карте?")){map.clear();refresh()}};
-const { supabase } = await import("./supabase.js");
 const { data: { session } } = await supabase.auth.getSession();
-if(session){
- const shared=new SharedPixels(map,session.user);
- try{await shared.start();$("connection-status").textContent="Общая карта онлайн";}
- catch(e){$("connection-status").textContent="Ошибка подключения";console.error(e);alert("Не удалось загрузить карту. Сначала выполни SQL из supabase/schema.sql и отключи подтверждение почты.");}
- $("clear-own").onclick=async()=>{if(confirm("Удалить все пиксели своего аккаунта?")){try{await shared.clearMine()}catch(e){alert(e.message)}}};
+if (session) {
+  shared = new SharedPixels(map, session.user);
+  setConnection("Загрузка карты…", "loading");
+  try {
+    await shared.start();
+    setConnection("Общая карта онлайн", "online");
+  } catch (error) {
+    console.error("PixelPlace sync error:", error);
+    setConnection("Нет соединения", "offline");
+    toast("Не удалось подключиться к общей карте. Проверь таблицу pixel_tiles и политики RLS в Supabase.", "error");
+  }
+} else {
+  setConnection("Войди, чтобы рисовать", "offline");
 }
 refresh();
-
