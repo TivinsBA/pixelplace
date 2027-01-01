@@ -16,19 +16,36 @@
 <div class="user-menu"><span id="user-name">Гость</span><button id="profile-button" class="avatar" type="button" aria-label="Открыть профиль" title="Профиль"><span id="avatar-letter">?</span></button></div>
 </header>
 <main class="app-shell">
-<section class="map-stage">
-<div class="map-toolbar"><div class="toolbar-caption"><span class="live-pill"><i></i> LIVE MAP</span><span class="toolbar-subtitle">Общий холст сообщества</span></div><div class="tool-group"><button class="tool active" id="tool-draw" title="Рисовать" aria-label="Рисовать"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 4 4 4L8 20l-5 1 1-5Z"/><path d="m14.5 5.5 4 4"/></svg></button><button class="tool" id="tool-erase" title="Ластик" aria-label="Ластик"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 20-9 0"/><path d="m5 15 8.5-9a2 2 0 0 1 3 0l2.5 2.5a2 2 0 0 1 0 3L10.5 20H8Z"/><path d="m8 12 4 4"/></svg></button><button class="tool" id="tool-picker" title="Пипетка" aria-label="Пипетка"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m14 4 6 6"/><path d="m16 2 6 6"/></svg></button><span class="tool-divider"></span><button class="tool zoom-tool" id="zoom-out" aria-label="Уменьшить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><span class="zoom-label" id="zoom-label">100%</span><button class="tool zoom-tool" id="zoom-in" aria-label="Увеличить"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button><button class="tool" id="zoom-home" title="Сбросить масштаб"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3m10 7h-3M12 22v-3M2 12h3"/></svg></button></div></div>
-<div class="canvas-wrap"><canvas id="world-canvas" aria-label="Общая карта мира"></canvas><div class="map-label"><span class="map-label-dot"></span> EARTH · LIVE WORLD MAP</div><div class="coordinates" id="coordinates">X 000 · Y 000</div><div class="map-hint">Перетаскивай карту · Касайся для рисования</div></div>
-<div class="map-footer"><span>МИР <b>720 × 360</b></span><span>МАСШТАБ <b id="footer-zoom">100%</b></span><span>ОДИН ХОЛСТ ДЛЯ ВСЕХ</span></div>
+<section class="map-stage" aria-label="Общая карта мира">
+  <div class="canvas-wrap">
+    <canvas id="world-canvas" aria-label="Общая пиксельная карта мира"></canvas>
+    <div class="map-label"><span class="map-label-dot"></span> EARTH · LIVE WORLD MAP</div>
+    <div class="coordinates" id="coordinates">X 000 · Y 000</div>
+    <div class="map-hint">Перетаскивай карту · Касайся для рисования</div>
+  </div>
 </section>
-<aside class="sidebar">
-<section class="panel palette-panel"><div class="panel-heading"><div><span class="eyebrow">ТВОИ ИНСТРУМЕНТЫ</span><h2>Палитра</h2></div><span class="panel-symbol"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h.9A4 4 0 0 0 21 10.7C21 6.4 17 3 12 3Z"/><path d="M7.5 10h.01M11 7h.01M15.5 8.5h.01M8 14h.01"/></svg></span></div><div class="selected-color"><span id="selected-swatch"></span><div><small>ВЫБРАННЫЙ ЦВЕТ</small><b id="selected-color-name">Угольный</b></div><code id="selected-hex">#18212B</code></div><div class="palette" id="palette"></div><div class="brush-row"><label for="brush-size">Размер кисти</label><output id="brush-value">1 px</output></div><input id="brush-size" class="range" type="range" min="1" max="8" value="1"></section>
-<section class="panel actions-panel"><div class="panel-heading"><div><span class="eyebrow">УПРАВЛЕНИЕ</span><h2>Действия</h2></div><span class="panel-symbol"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><path d="M3 12h18"/><path d="m5.6 5.6 12.8 12.8"/><path d="m18.4 5.6-12.8 12.8"/></svg></span></div><button class="action-primary" id="export-map"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg> <span>Экспортировать PNG</span></button><button class="action-secondary" id="clear-own">Очистить мои пиксели</button><p class="storage-note">Изменения синхронизируются с общей картой.</p></section>
-<section class="panel stats-panel"><div class="panel-heading"><div><span class="eyebrow">В РЕАЛЬНОМ ВРЕМЕНИ</span><h2>Статистика</h2></div><span class="panel-symbol"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-5 5"/></svg></span></div><div class="stat-line"><span>Пикселей на карте</span><b id="stat-pixels">0</b></div><div class="stat-line"><span>Координаты</span><b id="stat-coords">—</b></div><div class="stat-line"><span>Инструмент</span><b id="stat-mode">Рисование</b></div></section>
-<div class="notice"><span>✦</span><p>Создавай вместе с другими. Каждый пиксель становится частью общей картины.</p></div>
+<button class="dock-toggle left-toggle" id="palette-toggle" type="button" aria-label="Скрыть палитру" aria-expanded="true" title="Палитра"><span aria-hidden="true">◐</span></button>
+<aside class="floating-dock palette-dock" id="palette-panel" aria-label="Палитра цветов">
+  <div class="dock-heading"><div><span class="eyebrow">ЦВЕТА</span><h2>Палитра</h2></div><button class="dock-close" id="palette-close" type="button" aria-label="Скрыть палитру">×</button></div>
+  <div class="selected-color"><span id="selected-swatch"></span><div><small>ВЫБРАННЫЙ ЦВЕТ</small><b id="selected-color-name">Угольный</b></div><code id="selected-hex">#18212B</code></div>
+  <div class="palette" id="palette"></div>
+  <div class="brush-row"><label for="brush-size">Размер кисти</label><output id="brush-value">1 px</output></div>
+  <input id="brush-size" class="range" type="range" min="1" max="8" value="1">
+</aside>
+<button class="dock-toggle right-toggle" id="tools-toggle" type="button" aria-label="Скрыть инструменты" aria-expanded="true" title="Инструменты"><span aria-hidden="true">☷</span></button>
+<aside class="floating-dock tools-dock" id="tools-panel" aria-label="Инструменты карты">
+  <div class="dock-heading"><div><span class="eyebrow">УПРАВЛЕНИЕ КАРТОЙ</span><h2>Инструменты</h2></div><button class="dock-close" id="tools-close" type="button" aria-label="Скрыть инструменты">×</button></div>
+  <div class="dock-tools">
+    <button class="tool active" id="tool-draw" type="button" title="Рисовать"><span>✎</span><b>Рисовать</b></button>
+    <button class="tool" id="tool-erase" type="button" title="Стереть"><span>⌫</span><b>Стереть</b></button>
+    <button class="tool" id="tool-picker" type="button" title="Пипетка"><span>⌖</span><b>Пипетка</b></button>
+  </div>
+  <div class="dock-zoom"><button class="tool" id="zoom-out" type="button" aria-label="Уменьшить">−</button><span class="zoom-label" id="zoom-label">100%</span><button class="tool" id="zoom-in" type="button" aria-label="Увеличить">+</button><button class="tool" id="zoom-home" type="button" aria-label="Сбросить масштаб">◎</button></div>
+  <div class="dock-section"><span class="eyebrow">ДЕЙСТВИЯ</span><button class="action-primary" id="export-map">↓ Экспортировать PNG</button><button class="action-secondary" id="clear-own">Очистить мои пиксели</button><p class="storage-note">Изменения синхронизируются с общей картой.</p></div>
+  <div class="dock-section"><span class="eyebrow">СТАТИСТИКА</span><div class="stat-line"><span>Пикселей на карте</span><b id="stat-pixels">0</b></div><div class="stat-line"><span>Координаты</span><b id="stat-coords">—</b></div><div class="stat-line"><span>Режим</span><b id="stat-mode">Рисование</b></div></div>
 </aside>
 </main>
-<footer class="site-footer"><span>PIXELPLACE <b>2027</b></span><span>Одна карта — тысячи авторов.</span><a href="https://github.com/TivinsBA/pixelplace">О ПРОЕКТЕ ↗</a></footer>
+
 </div>
 
 <section id="auth-screen" class="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title">
