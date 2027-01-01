@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102fix3";
+import { supabase } from "./supabase.js?v=20270102v121";
 
 const timeout = (promise, ms, message) => {
   let timer;
@@ -14,6 +14,7 @@ export class SharedPixels {
     this.queue = new Map(); this.timer = null; this.pollTimer = null; this.closed = false; this.lastSyncAt = new Date(Date.now() - 1000).toISOString();
     this.loading = true; this.pendingEvents = [];
     this.username = user.user_metadata?.username || "Player";
+    this.onPixelCount = () => {};
     this.onError = error => console.error(error);
     this.pixelHandler = pixel => this.enqueue(pixel);
   }
@@ -52,6 +53,7 @@ export class SharedPixels {
       for (const payload of this.pendingEvents) this.applyRealtime(payload);
       this.pendingEvents = []; this.loading = false;
       this.map.render();
+      await this.refreshMyPixelCount();
       this.scheduleRefresh();
       // The map REST query is the essential connection. Realtime is optional:
       // a blocked WebSocket must not leave the whole app in a loading state.
@@ -61,6 +63,14 @@ export class SharedPixels {
       await this.stop();
       throw error;
     }
+  }
+  async refreshMyPixelCount() {
+    const { count, error } = await timeout(
+      supabase.from("pixel_tiles").select("x", { count: "exact", head: true }).eq("user_id", this.user.id),
+      10000, "Не удалось получить статистику профиля."
+    );
+    if (error) throw error;
+    this.onPixelCount?.(count || 0);
   }
   scheduleRefresh() {
     clearTimeout(this.pollTimer);
@@ -128,6 +138,7 @@ export class SharedPixels {
           .eq("x", pixel.x).eq("y", pixel.y).eq("user_id", this.user.id), 10000, "Не удалось стереть пиксель: тайм-аут.");
         if (error) throw error;
       }
+      if (writes.length || erases.length) await this.refreshMyPixelCount();
     } catch (error) {
       console.error("PixelPlace pixel sync failed:", error);
       if (!this.closed) {
@@ -145,6 +156,7 @@ export class SharedPixels {
       this.map.pixels.delete(key); this.map.owners.delete(key);
     }
     this.map.render();
+    this.onPixelCount?.(0);
   }
   async stop() {
     if (this.closed) return;
