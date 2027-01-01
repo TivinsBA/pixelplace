@@ -204,7 +204,7 @@ async function connectSession(session) {
 
     setConnection("Загружаем пиксели карты…", "loading");
     try {
-      await bounded(instance.start(), 30000, "Supabase не загрузил пиксели за 30 секунд. Проверь права таблицы pixel_tiles и интернет.");
+      await bounded(instance.start(), 20000, "Supabase не загрузил пиксели за 20 секунд. Проверь подключение и доступ к pixel_tiles.");
       if (generation !== connectionGeneration) {
         await instance.stop();
         return;
