@@ -153,8 +153,9 @@ export class WorldMap {
         const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         const centerX = (pts[0].x + pts[1].x) / 2 - this.canvas.getBoundingClientRect().left;
         const centerY = (pts[0].y + pts[1].y) / 2 - this.canvas.getBoundingClientRect().top;
+        const oldView = this.view();
+        const worldX = (centerX - oldView.x) / oldView.s, worldY = (centerY - oldView.y) / oldView.s;
         this.zoom = Math.max(.65, Math.min(12, this.pinch.zoom * distance / Math.max(1, this.pinch.distance)));
-        const worldX = (centerX - this.view().x) / this.view().s, worldY = (centerY - this.view().y) / this.view().s;
         const s = this.baseScale() * this.zoom;
         this.offsetX = centerX - worldX * s - (this.canvas.clientWidth - this.width * s) / 2;
         this.offsetY = centerY - worldY * s - (this.canvas.clientHeight - this.height * s) / 2;
