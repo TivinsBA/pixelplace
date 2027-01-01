@@ -52,7 +52,7 @@
 <div class="auth-backdrop"></div><div class="auth-card">
 <button class="auth-close" id="auth-close" type="button" aria-label="Закрыть окно" title="Закрыть">×</button>
 <div class="auth-brand"><span class="brand-mark">P</span><div><b id="auth-title">Добро пожаловать</b><small>PIXELPLACE · WORLD CANVAS</small></div></div>
-<p class="auth-intro">Войди в свой аккаунт, чтобы рисовать на общей карте мира.</p>
+<p class="auth-intro" id="auth-intro">Войди в свой аккаунт, чтобы рисовать на общей карте мира.</p>
 <div class="auth-tabs"><button id="tab-login" class="selected" type="button">Вход</button><button id="tab-register" type="button">Регистрация</button></div>
 <form id="auth-form"><label>Логин<input id="auth-username" autocomplete="username" minlength="3" maxlength="20" required placeholder="Твой логин"></label>
 <label id="auth-email-label" hidden>Почта <span class="optional">необязательно</span><input id="auth-email" type="email" autocomplete="email" placeholder="name@example.com"></label>
@@ -87,5 +87,5 @@ window.__pixelplaceBootTimer = setTimeout(function(){
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270102fix2" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102fix3" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
