@@ -72,7 +72,7 @@ map.onPointer = ({ x, y }) => {
 map.onZoom = zoom => {
   const label = Math.round(zoom * 100) + "%";
   $("zoom-label").textContent = label;
-  $("footer-zoom").textContent = label;
+  if ($("footer-zoom")) $("footer-zoom").textContent = label;
 };
 map.onPick = hex => {
   const index = COLORS.findIndex(color => color.hex.toLowerCase() === hex.toLowerCase());
