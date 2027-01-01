@@ -91,7 +91,7 @@ export class GameSystem {
       const target=e.target.closest("[data-player-id],[data-clan-id],[data-clan-action]");
       if(!target)return;
       if(target.dataset.playerId)this.openPlayer(target.dataset.playerId);
-      else if(target.dataset.clanId)this.openClan(target.dataset.clanId);
+      else if(target.dataset.clanId){const clanId=target.dataset.clanId;if(target.id==="profile-clan-link")$("profile-modal").hidden=true;this.open("clans");this.openClan(clanId);}
       else if(target.dataset.clanAction==="leave")this.leaveClan();
       else if(target.dataset.clanAction==="regen-code")this.regenerateCode();
       else if(target.dataset.clanAction==="kick")this.kickMember(target.dataset.userId);
