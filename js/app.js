@@ -192,7 +192,10 @@ async function connectSession(session) {
   const task = (async () => {
     const previous = shared;
     shared = null;
-    if (previous) await bounded(previous.stop(), 5000, "Не удалось закрыть старое подключение.");
+    if (previous) {
+      try { await bounded(previous.stop(), 5000, "Не удалось закрыть старое подключение."); }
+      catch (stopError) { console.warn("PixelPlace: старое подключение не закрылось вовремя", stopError); }
+    }
 
     const instance = new SharedPixels(map, session.user);
     instance.onError = error => toast("Не удалось сохранить пиксели: " + error.message, "error");
@@ -217,7 +220,7 @@ async function connectSession(session) {
       await instance.stop();
       if (generation !== connectionGeneration) return;
       if (shared === instance) shared = null;
-      setConnection("Ошибка загрузки карты", "offline");
+      setConnection("Карта не подключилась: " + (error.message || "ошибка"), "offline");
       toast("Карта не подключилась: " + (error.message || "неизвестная ошибка"), "error");
     }
   })();
