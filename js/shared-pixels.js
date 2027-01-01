@@ -52,7 +52,6 @@ export class SharedPixels {
       for (const payload of this.pendingEvents) this.applyRealtime(payload);
       this.pendingEvents = []; this.loading = false;
       this.map.render();
-      this.lastSyncAt = new Date().toISOString();
       this.scheduleRefresh();
       // The map REST query is the essential connection. Realtime is optional:
       // a blocked WebSocket must not leave the whole app in a loading state.
@@ -90,7 +89,7 @@ export class SharedPixels {
         if (!data || data.length < pageSize) break;
         from += pageSize;
       }
-      this.lastSyncAt = new Date(Math.max(Date.now(), new Date(newest).getTime())).toISOString();
+      if (newest > this.lastSyncAt) this.lastSyncAt = newest;
       this.map.render();
     } catch (error) {
       console.warn("PixelPlace periodic refresh:", error);
