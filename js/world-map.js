@@ -5,8 +5,8 @@ export class WorldMap {
     if (!this.ctx) throw new Error("Браузер не смог создать холст карты.");
     this.width = width; this.height = height;
     this.pixels = new Map(); this.owners = new Map(); this.pending = new Map(); this.userId = null;
-    this.zoom = 1.0;
-    this.maxZoom = 50; this.offsetX = 0; this.offsetY = 0;
+    this.zoom = 1.5;
+    this.maxZoom = 100; this.offsetX = 0; this.offsetY = 0;
     this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
     this.onChange = () => {}; this.onPointer = () => {}; this.onZoom = () => {};
@@ -22,7 +22,7 @@ export class WorldMap {
     this.canvas.height = Math.max(1, Math.round(r.height * d));
     this.dpr = d; this.draw();
   }
-  baseScale() { return Math.min(this.canvas.clientWidth / this.width, this.canvas.clientHeight / this.height); }
+  baseScale() { return 1; }
   view() {
     const s = this.baseScale() * this.zoom;
     return { s, x: (this.canvas.clientWidth - this.width * s) / 2 + this.offsetX, y: (this.canvas.clientHeight - this.height * s) / 2 + this.offsetY };
@@ -38,8 +38,8 @@ export class WorldMap {
     const v = this.view();
     c.save(); c.translate(v.x, v.y); c.scale(v.s, v.s);
     c.fillStyle = "#123849"; c.fillRect(0, 0, this.width, this.height);
-    if (this.zoom >= 2.5) {
-      c.strokeStyle = "rgba(190,220,220,.16)"; c.lineWidth = .35 / this.zoom;
+    if (this.zoom >= 1) {
+      c.strokeStyle = "rgba(190,220,220,.16)"; c.lineWidth = .55 / this.zoom;
       const left = Math.max(0, Math.floor(-v.x / v.s));
       const right = Math.min(this.width, Math.ceil((w - v.x) / v.s));
       const top = Math.max(0, Math.floor(-v.y / v.s));
@@ -189,7 +189,7 @@ export class WorldMap {
     this.offsetY = y - worldY * s - (this.canvas.clientHeight - this.height * s) / 2;
     this.draw(); this.onZoom(this.zoom);
   }
-  resetView() { this.zoom = window.matchMedia("(max-width: 760px)").matches ? 1.0 : 0.72; this.offsetX = this.offsetY = 0; this.draw(); this.onZoom(this.zoom); }
+  resetView() { this.zoom = window.matchMedia("(max-width: 760px)").matches ? 1.5 : 1.0; this.offsetX = this.offsetY = 0; this.draw(); this.onZoom(this.zoom); }
   goTo(x, y) {
     x = Math.max(0, Math.min(this.width - 1, Math.floor(Number(x) || 0)));
     y = Math.max(0, Math.min(this.height - 1, Math.floor(Number(y) || 0)));
