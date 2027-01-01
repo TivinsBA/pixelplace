@@ -1,10 +1,26 @@
-import "./auth.js?v=20270106";
-import { WorldMap } from "./world-map.js?v=20270106";
-import { COLORS } from "./palette.js?v=20270106";
-import { SharedPixels } from "./shared-pixels.js?v=20270106";
-import { supabase } from "./supabase.js?v=20270106";
+import "./auth.js?v=20270107";
+import { WorldMap } from "./world-map.js?v=20270107";
+import { COLORS } from "./palette.js?v=20270107";
+import { SharedPixels } from "./shared-pixels.js?v=20270107";
+import { supabase } from "./supabase.js?v=20270107";
 
 const $ = id => document.getElementById(id);
+window.addEventListener("error", event => {
+  const status = $("connection-status");
+  if (status) {
+    status.textContent = "Ошибка приложения";
+    status.dataset.state = "offline";
+    console.error("PixelPlace runtime error:", event.error || event.message);
+  }
+});
+window.addEventListener("unhandledrejection", event => {
+  const status = $("connection-status");
+  if (status) {
+    status.textContent = "Ошибка приложения";
+    status.dataset.state = "offline";
+    console.error("PixelPlace async error:", event.reason);
+  }
+});
 const map = new WorldMap($("world-canvas"), { width: 720, height: 360 });
 let selected = 0, mode = "draw", shared = null;
 
