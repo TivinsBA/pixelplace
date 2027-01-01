@@ -1,5 +1,5 @@
 import "./auth.js?v=20270102v124";
-import { GameSystem } from "./game.js?v=20270102v124";
+import { GameSystem } from "./game.js?v=20270102v127";
 import { WorldMap } from "./world-map.js?v=20270102v124";
 import { COLORS } from "./palette.js?v=20270102v124";
 import { SharedPixels } from "./shared-pixels.js?v=20270102v124";
