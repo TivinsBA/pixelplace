@@ -15,6 +15,7 @@ export class SharedPixels {
     this.loading = true; this.pendingEvents = [];
     this.username = user.user_metadata?.username || "Player";
     this.onPixelCount = () => {};
+    this.onGameState = () => {};
     this.onError = error => console.error(error);
     this.pixelHandler = pixel => this.enqueue(pixel);
   }
@@ -129,19 +130,22 @@ export class SharedPixels {
     const erases = items.filter(pixel => pixel.erase);
     try {
       if (writes.length) {
-        const rows = writes.map(pixel => ({ x: pixel.x, y: pixel.y, color: pixel.color, user_id: this.user.id, username: this.username }));
-        const { error } = await timeout(supabase.from("pixel_tiles").upsert(rows, { onConflict: "x,y" }), 12000, "Не удалось сохранить пиксели: тайм-аут.");
+        const payload = writes.map(pixel => ({ x: pixel.x, y: pixel.y, color: pixel.color }));
+        const { data, error } = await timeout(supabase.rpc("place_pixels", { p_pixels: payload }), 15000, "Не удалось опубликовать пиксели: тайм-аут.");
         if (error) throw error;
+        this.onGameState?.(data);
       }
-      for (const pixel of erases) {
-        const { error } = await timeout(supabase.from("pixel_tiles").delete()
-          .eq("x", pixel.x).eq("y", pixel.y).eq("user_id", this.user.id), 10000, "Не удалось стереть пиксель: тайм-аут.");
+      if (erases.length) {
+        const payload = erases.map(pixel => ({ x: pixel.x, y: pixel.y }));
+        const { error } = await timeout(supabase.rpc("erase_pixels", { p_pixels: payload }), 12000, "Не удалось стереть пиксели: тайм-аут.");
         if (error) throw error;
       }
       if (writes.length || erases.length) await this.refreshMyPixelCount();
     } catch (error) {
       console.error("PixelPlace pixel sync failed:", error);
-      if (!this.closed) {
+      const message = String(error?.message || "");
+      const permanent = /недостаточно пикселей|некоррект|неверн|необходимо войти|нужно войти|не более 500/i.test(message);
+      if (!this.closed && !permanent) {
         for (const item of items) this.queue.set(item.x + "," + item.y, item);
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.flush(), 2500);
@@ -150,7 +154,7 @@ export class SharedPixels {
     }
   }
   async clearMine() {
-    const { error } = await timeout(supabase.from("pixel_tiles").delete().eq("user_id", this.user.id), 15000, "Удаление не ответило вовремя.");
+    const { error } = await timeout(supabase.rpc("clear_my_pixels"), 15000, "Удаление не ответило вовремя.");
     if (error) throw error;
     for (const [key, owner] of this.map.owners) if (owner === this.user.id) {
       this.map.pixels.delete(key); this.map.owners.delete(key);
