@@ -26,18 +26,16 @@ export class SharedPixels {
         else this.applyRealtime(payload);
       });
     try {
-      const channelReady = timeout(new Promise((resolve, reject) => {
-        let settled = false;
-        const timer = setTimeout(() => {
-          if (!settled) { settled = true; reject(new Error("Realtime не ответил за 12 секунд. Проверь публикацию таблицы pixel_tiles.")); }
-        }, 12000);
-        this.channel.subscribe(status => {
-          if (status === "SUBSCRIBED" && !settled) { settled = true; clearTimeout(timer); resolve(null); }
-          else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status) && !settled) {
-            settled = true; clearTimeout(timer); reject(new Error("Realtime: " + status + ". Проверь настройки Supabase Realtime."));
-          }
-        });
-      }), 13000, "Истекло время подключения к realtime.").then(() => null).catch(error => error);
+      this.channel.subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          this.realtimeConnected = true;
+          this.onRealtimeStatus?.("online");
+        } else if (["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"].includes(status)) {
+          this.realtimeConnected = false;
+          this.onRealtimeStatus?.("offline", new Error("Realtime: " + status));
+          console.warn("PixelPlace realtime status:", status);
+        }
+      });
       let offset = 0;
       const pageSize = 1000;
       while (!this.closed) {
@@ -54,8 +52,8 @@ export class SharedPixels {
       for (const payload of this.pendingEvents) this.applyRealtime(payload);
       this.pendingEvents = []; this.loading = false;
       this.map.render();
-      const realtimeError = await channelReady;
-      if (realtimeError) throw realtimeError;
+      // The map REST query is the essential connection. Realtime is optional:
+      // a blocked WebSocket must not leave the whole app in a loading state.
       return () => this.stop();
     } catch (error) {
       this.loading = false;
