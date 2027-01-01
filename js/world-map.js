@@ -1,3 +1,6 @@
+const COUNTRY_NAMES_RU = {
+  "United States of America":"США","United States":"США","United Kingdom":"Великобритания","Russian Federation":"Россия","China":"Китай","Japan":"Япония","India":"Индия","Brazil":"Бразилия","Canada":"Канада","Mexico":"Мексика","Australia":"Австралия","New Zealand":"Новая Зеландия","France":"Франция","Germany":"Германия","Spain":"Испания","Portugal":"Португалия","Italy":"Италия","Poland":"Польша","Ukraine":"Украина","Belarus":"Беларусь","Norway":"Норвегия","Sweden":"Швеция","Finland":"Финляндия","Denmark":"Дания","Iceland":"Исландия","Netherlands":"Нидерланды","Belgium":"Бельгия","Switzerland":"Швейцария","Austria":"Австрия","Czechia":"Чехия","Slovakia":"Словакия","Hungary":"Венгрия","Romania":"Румыния","Bulgaria":"Болгария","Greece":"Греция","Turkey":"Турция","Türkiye":"Турция","Iran":"Иран","Iraq":"Ирак","Saudi Arabia":"Саудовская Аравия","Israel":"Израиль","Egypt":"Египет","South Africa":"ЮАР","Nigeria":"Нигерия","Kenya":"Кения","Ethiopia":"Эфиопия","Morocco":"Марокко","Algeria":"Алжир","Tunisia":"Тунис","Argentina":"Аргентина","Chile":"Чили","Peru":"Перу","Colombia":"Колумбия","Venezuela":"Венесуэла","Cuba":"Куба","Indonesia":"Индонезия","Malaysia":"Малайзия","Thailand":"Таиланд","Vietnam":"Вьетнам","Philippines":"Филиппины","South Korea":"Южная Корея","North Korea":"КНДР","Pakistan":"Пакистан","Bangladesh":"Бангладеш","Mongolia":"Монголия","Kazakhstan":"Казахстан","Uzbekistan":"Узбекистан","Afghanistan":"Афганистан","United Arab Emirates":"ОАЭ","Qatar":"Катар","Ireland":"Ирландия","Croatia":"Хорватия","Serbia":"Сербия","Bosnia and Herzegovina":"Босния и Герцеговина","Albania":"Албания","Lithuania":"Литва","Latvia":"Латвия","Estonia":"Эстония","Moldova":"Молдова","Georgia":"Грузия","Armenia":"Армения","Azerbaijan":"Азербайджан","Cyprus":"Кипр","Sri Lanka":"Шри-Ланка","Nepal":"Непал","Singapore":"Сингапур"
+};
 const GEO_URL = new URL("../assets/world-countries.geojson", import.meta.url);
 export class WorldMap {
   constructor(canvas, { width = 720, height = 360 } = {}) {
@@ -6,7 +9,8 @@ export class WorldMap {
     if (!this.ctx) throw new Error("Браузер не смог создать холст карты.");
     this.width = width; this.height = height;
     this.pixels = new Map(); this.owners = new Map(); this.pending = new Map(); this.userId = null;
-    this.zoom = window.matchMedia("(max-width: 760px)").matches ? 2.15 : 1.35; this.offsetX = 0; this.offsetY = 0;
+    this.zoom = window.matchMedia("(max-width: 760px)").matches ? 2.35 : 1.45;
+    this.maxZoom = 50; this.countryShapes = []; this.offsetX = 0; this.offsetY = 0;
     this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
     this.countries = []; this.geoReady = false; this.geoError = null;
@@ -24,11 +28,44 @@ export class WorldMap {
       const data = await response.json();
       if (!data || !Array.isArray(data.features)) throw new Error("Файл географии карты повреждён.");
       this.countries = data.features.filter(f => f.geometry && (f.geometry.type === "Polygon" || f.geometry.type === "MultiPolygon"));
+      this.countryShapes = this.countries.map(feature => this.prepareCountry(feature));
       this.geoReady = true; this.draw();
     } catch (error) {
       this.geoError = error; console.error("PixelPlace geography:", error);
       this.draw();
     }
+  }
+  prepareCountry(feature) {
+    const path = typeof Path2D === "function" ? new Path2D() : null;
+    const geometry = feature.geometry;
+    const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+    let largest = null, largestArea = 0;
+    for (const polygon of polygons) {
+      for (let ri = 0; ri < polygon.length; ri++) {
+        const ring = polygon[ri];
+        if (!ring?.length) continue;
+        if (path) {
+          ring.forEach(([lon, lat], i) => {
+            const [x, y] = this.geoPoint(lon, lat);
+            if (i === 0) path.moveTo(x, y); else path.lineTo(x, y);
+          });
+          path.closePath();
+        }
+        if (ri === 0) {
+          let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+          for (const [lon,lat] of ring) {
+            const [x,y]=this.geoPoint(lon,lat);
+            minX=Math.min(minX,x); maxX=Math.max(maxX,x);
+            minY=Math.min(minY,y); maxY=Math.max(maxY,y);
+          }
+          const area=(maxX-minX)*(maxY-minY);
+          if(area>largestArea){largestArea=area;largest={x:(minX+maxX)/2,y:(minY+maxY)/2,width:maxX-minX,height:maxY-minY};}
+        }
+      }
+    }
+    const name=feature.properties?.name || "";
+    const ru=COUNTRY_NAMES_RU[name] || name;
+    return {path,name:ru,anchor:largest,area:largestArea};
   }
   resize() {
     const r = this.canvas.getBoundingClientRect();
@@ -73,15 +110,28 @@ export class WorldMap {
     if (this.geoReady) {
       c.fillStyle = "#668b78"; c.strokeStyle = "rgba(183,211,174,.75)";
       c.lineWidth = .55 / this.zoom;
-      for (const feature of this.countries) {
-        const geometry = feature.geometry;
-        const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-        for (const polygon of polygons) {
-          c.beginPath();
-          for (const ring of polygon) this.traceRing(c, ring);
-          try { c.fill("evenodd"); } catch { c.fill(); }
-          c.stroke();
+      for (const shape of this.countryShapes) {
+        if (shape.path) { try { c.fill(shape.path, "evenodd"); } catch { c.fill(shape.path); } c.stroke(shape.path); }
+        else {
+          const feature=this.countries[this.countryShapes.indexOf(shape)];
+          const polygons=feature.geometry.type==="Polygon"?[feature.geometry.coordinates]:feature.geometry.coordinates;
+          for(const polygon of polygons){c.beginPath();for(const ring of polygon)this.traceRing(c,ring);try{c.fill("evenodd");}catch{c.fill();}c.stroke();}
         }
+      }
+      if (this.zoom >= 1.5) {
+        c.save(); c.textAlign="center"; c.textBaseline="middle";
+        c.font = `${Math.max(2.2, Math.min(7, 10 / v.s))}px system-ui, sans-serif`;
+        c.lineWidth = 2 / v.s; c.strokeStyle="rgba(8,24,29,.82)";
+        c.fillStyle="rgba(255,255,255,.92)";
+        for (const shape of this.countryShapes) {
+          const a=shape.anchor;
+          if(!a || a.width*v.s<24 || a.height*v.s<10 || a.area<8) continue;
+          if(a.x*v.s+v.x<0 || a.x*v.s+v.x>w || a.x*v.s+v.x>w || a.y*v.s+v.y<0 || a.y*v.s+v.y>h) continue;
+          const maxWidth=Math.max(16,Math.min(a.width*.9,110/v.s));
+          c.strokeText(shape.name,a.x,a.y,maxWidth);
+          c.fillText(shape.name,a.x,a.y,maxWidth);
+        }
+        c.restore();
       }
     } else {
       c.fillStyle = "#e3c18b"; c.font = "7px sans-serif";
@@ -196,7 +246,7 @@ export class WorldMap {
         const centerY = (pts[0].y + pts[1].y) / 2 - this.canvas.getBoundingClientRect().top;
         const oldView = this.view();
         const worldX = (centerX - oldView.x) / oldView.s, worldY = (centerY - oldView.y) / oldView.s;
-        this.zoom = Math.max(.65, Math.min(12, this.pinch.zoom * distance / Math.max(1, this.pinch.distance)));
+        this.zoom = Math.max(.65, Math.min(this.maxZoom, this.pinch.zoom * distance / Math.max(1, this.pinch.distance)));
         const s = this.baseScale() * this.zoom;
         this.offsetX = centerX - worldX * s - (this.canvas.clientWidth - this.width * s) / 2;
         this.offsetY = centerY - worldY * s - (this.canvas.clientHeight - this.height * s) / 2;
@@ -228,13 +278,13 @@ export class WorldMap {
   zoomAtCenter(factor) { this.zoomAt(this.canvas.clientWidth / 2, this.canvas.clientHeight / 2, factor); }
   zoomAt(x, y, factor) {
     const old = this.view(), worldX = (x - old.x) / old.s, worldY = (y - old.y) / old.s;
-    this.zoom = Math.max(.65, Math.min(12, this.zoom * factor));
+    this.zoom = Math.max(.65, Math.min(this.maxZoom, this.zoom * factor));
     const s = this.baseScale() * this.zoom;
     this.offsetX = x - worldX * s - (this.canvas.clientWidth - this.width * s) / 2;
     this.offsetY = y - worldY * s - (this.canvas.clientHeight - this.height * s) / 2;
     this.draw(); this.onZoom(this.zoom);
   }
-  resetView() { this.zoom = 1; this.offsetX = this.offsetY = 0; this.draw(); this.onZoom(this.zoom); }
+  resetView() { this.zoom = window.matchMedia("(max-width: 760px)").matches ? 2.35 : 1.45; this.offsetX = this.offsetY = 0; this.draw(); this.onZoom(this.zoom); }
   get size() { return this.pixels.size; }
   serialize() { return { width: this.width, height: this.height, pixels: [...this.pixels] }; }
   restore(data) {
