@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270105";
+import { supabase } from "./supabase.js?v=20270106";
 const $=id=>document.getElementById(id);
 let mode="login",currentUser=null;
 const emailFor=name=>name.toLowerCase()+"@users.pixelplace.invalid";
@@ -31,5 +31,5 @@ $("profile-close").onclick=()=>{$("profile-modal").hidden=true;};
 $("profile-backdrop").onclick=()=>{$("profile-modal").hidden=true;};
 $("sign-out").onclick=async()=>{const {error}=await supabase.auth.signOut();if(error){alert(error.message);return;}currentUser=null;$("profile-modal").hidden=true;showAuth();setMode("login");};
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){$("profile-modal").hidden=true;if(currentUser)$("auth-screen").hidden=true;}});
-supabase.auth.onAuthStateChange((_event,session)=>{if(session)showApp(session.user);else if(currentUser){currentUser=null;showAuth();}});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session){showApp(session.user);}else if(currentUser){currentUser=null;showAuth();}window.dispatchEvent(new CustomEvent("pixelplace:session",{detail:session||null}));});
 setMode("login");
