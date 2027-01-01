@@ -1,7 +1,10 @@
 import { WorldMap } from "./world-map.js";
 import { COLORS } from "./palette.js";
+import { requireSession } from "./auth.js";
+import { SharedPixels } from "./shared-pixels.js";
 const $=id=>document.getElementById(id);
 const map=new WorldMap($("world-canvas"),{width:720,height:360});
+await requireSession();
 let selected=0,mode="draw",brush=1;
 function setMode(next){mode=next; $("tool-draw").classList.toggle("active",mode==="draw");$("tool-erase").classList.toggle("active",mode==="erase");$("tool-picker").classList.toggle("active",mode==="picker");$("stat-mode").textContent=mode==="draw"?"Рисование":mode==="erase"?"Ластик":"Пипетка";}
 function setColor(i){selected=i;const c=COLORS[i];map.setColor(c.hex);$("selected-swatch").style.background=c.hex;$("selected-color-name").textContent=c.name;$("selected-hex").textContent=c.hex;document.querySelectorAll(".swatch").forEach((el,n)=>el.classList.toggle("selected",n===i));}
@@ -13,8 +16,15 @@ map.setColor(COLORS[selected].hex);map.setMode(mode);map.onPick=hex=>{const i=CO
 $("tool-draw").onclick=()=>{setMode("draw");map.setMode(mode)};$("tool-erase").onclick=()=>{setMode("erase");map.setMode(mode)};$("tool-picker").onclick=()=>{setMode("picker");map.setMode(mode)};
 $("zoom-in").onclick=()=>map.zoomAtCenter(1.25);$("zoom-out").onclick=()=>map.zoomAtCenter(.8);$("zoom-home").onclick=()=>map.resetView();
 $("brush-size").oninput=e=>{brush=+e.target.value;$("brush-value").textContent=brush+" px";map.setBrush(brush)};
-$("save-map").onclick=()=>{try{localStorage.setItem("pixelplace-world-v2",JSON.stringify(map.serialize()));$("save-map").querySelector("span").textContent="Сохранено ✓";setTimeout(()=>$("save-map").querySelector("span").textContent="Сохранить карту",1600)}catch(e){alert("Не удалось сохранить карту: недостаточно места в браузере.")}};
 $("export-map").onclick=()=>map.exportPNG();$("clear-map").onclick=()=>{if(confirm("Очистить все пиксели на карте?")){map.clear();refresh()}};
-try{const saved=localStorage.getItem("pixelplace-world-v2");if(saved)map.restore(JSON.parse(saved))}catch(e){console.warn("Не удалось прочитать сохранение",e)}refresh();
+const { supabase } = await import("./supabase.js");
+const { data: { session } } = await supabase.auth.getSession();
+if(session){
+ const shared=new SharedPixels(map,session.user);
+ try{await shared.start();$("connection-status").textContent="Общая карта онлайн";}
+ catch(e){$("connection-status").textContent="Ошибка подключения";console.error(e);alert("Не удалось загрузить карту. Сначала выполни SQL из supabase/schema.sql и отключи подтверждение почты.");}
+ $("clear-own").onclick=async()=>{if(confirm("Удалить все пиксели своего аккаунта?")){try{await shared.clearMine()}catch(e){alert(e.message)}}};
+}
+refresh();
 const dialog=$("help-dialog");$("help-button").onclick=()=>dialog.showModal();$("close-help").onclick=$("got-it").onclick=()=>dialog.close();
 window.addEventListener("keydown",e=>{if(e.key==="Escape"&&dialog.open)dialog.close();});
