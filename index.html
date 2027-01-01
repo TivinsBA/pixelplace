@@ -66,15 +66,15 @@
 <div class="profile-head"><div><span class="eyebrow">АККАУНТ PIXELPLACE</span><h2 id="profile-title">Твой профиль</h2></div><button id="profile-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
 <div class="profile-identity"><div class="profile-avatar" id="profile-avatar-letter">?</div><div><b id="profile-username">Игрок</b><small>Участник PixelPlace</small></div></div>
 <div class="profile-detail"><span>ЛОГИН</span><b id="profile-login">—</b></div><div class="profile-detail"><span>ПОЧТА ДЛЯ СВЯЗИ</span><b id="profile-email">Не указана</b></div>
-<div class="profile-role" id="profile-role" hidden>Владелец</div><div class="profile-version">Версия сайта: <b>0.119</b></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
+<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-version">Версия сайта: <b id="site-version">0.120</b></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
 </div></section>
 
 <section id="admin-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
 <div class="modal-backdrop" id="admin-backdrop"></div><div class="profile-card admin-card">
 <div class="profile-head"><div><span class="eyebrow">PIXELPLACE · OWNER CONTROL</span><h2 id="admin-title">Панель владельца</h2></div><button id="admin-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
-<p class="admin-intro">Доступ подтверждён для аккаунта qeo.</p>
-<div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.119</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
-<p class="admin-note">Панель владельца активна. Инструменты управления сайтом можно добавить отдельными разделами.</p>
+<p class="admin-intro">Доступ владельца подтверждён.</p>
+<div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.120</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
+<p class="admin-note">Вы вошли как владелец PixelPlace. Этот раздел доступен только аккаунту qeo.</p>
 </div></section>
 <script>
 window.addEventListener("error", function(event){
@@ -95,5 +95,5 @@ window.__pixelplaceBootTimer = setTimeout(function(){
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270102owner119" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102v120" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
