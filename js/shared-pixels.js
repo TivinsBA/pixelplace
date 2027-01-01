@@ -8,18 +8,25 @@ export class SharedPixels {
     this.queue = new Map();
     this.timer = null;
     this.username = user.user_metadata?.username || "Player";
-    this.closed = false;\n    this.onError = error => console.error(error);
+    this.closed = false;
+    this.onError = error => console.error(error);
   }
   async start() {
-    const { data, error } = await supabase
-      .from("pixel_tiles")
-      .select("x,y,color,user_id")
-      .limit(100000);
-    if (error) throw error;
-    for (const pixel of data || []) {
-      this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
+    let offset = 0;
+    const pageSize = 1000;
+    while (true) {
+      const { data, error } = await supabase.from("pixel_tiles")
+        .select("x,y,color,user_id").range(offset, offset + pageSize - 1);
+      if (error) throw error;
+      for (const pixel of data || []) {
+        this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
+      }
+      if (!data || data.length < pageSize) break;
+      offset += pageSize;
     }
     this.map.render();
+    this.map.setUserId(this.user.id);
+    this.map.onPixel = pixel => this.enqueue(pixel);
     this.channel = supabase.channel("world-pixels")
       .on("postgres_changes", { event: "*", schema: "public", table: "pixel_tiles" }, payload => {
         const pixel = payload.new || payload.old;
@@ -27,14 +34,19 @@ export class SharedPixels {
         if (payload.eventType === "DELETE") this.map.deleteRemotePixel(pixel.x, pixel.y);
         else this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
         this.map.render();
-      })
-      .subscribe(status => {
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          console.warn("PixelPlace realtime status:", status);
+      });
+    await new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error("Realtime не ответил вовремя.")), 10000);
+      this.channel.subscribe(status => {
+        if (status === "SUBSCRIBED") {
+          clearTimeout(timeout);
+          resolve();
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          clearTimeout(timeout);
+          reject(new Error("Ошибка realtime-подключения: " + status));
         }
       });
-    this.map.setUserId(this.user.id);
-    this.map.onPixel = pixel => this.enqueue(pixel);
+    });
     return () => this.stop();
   }
   enqueue(pixel) {
@@ -59,8 +71,8 @@ export class SharedPixels {
         if (error) throw error;
       }
       for (const pixel of erases) {
-        const { error } = await supabase.from("pixel_tiles")
-          .delete().eq("x", pixel.x).eq("y", pixel.y).eq("user_id", this.user.id);
+        const { error } = await supabase.from("pixel_tiles").delete()
+          .eq("x", pixel.x).eq("y", pixel.y).eq("user_id", this.user.id);
         if (error) throw error;
       }
     } catch (error) {
