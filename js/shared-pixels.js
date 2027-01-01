@@ -150,6 +150,16 @@ export class SharedPixels {
         clearTimeout(this.timer);
         this.timer = setTimeout(() => this.flush(), 2500);
       }
+      if (permanent) {
+        try {
+          const filters = items.map(p => `and(x.eq.${p.x},y.eq.${p.y})`).join(",");
+          const { data } = await supabase.from("pixel_tiles").select("x,y,color,user_id").or(filters);
+          const found = new Set((data || []).map(p => p.x + "," + p.y));
+          for (const p of items) if (!found.has(p.x + "," + p.y)) this.map.deleteRemotePixel(p.x,p.y);
+          for (const p of data || []) this.map.setRemotePixel(p.x,p.y,p.color,p.user_id);
+          this.map.render();
+        } catch (restoreError) { console.warn("Could not restore rejected local pixels:",restoreError); }
+      }
       this.onError(error);
     }
   }
