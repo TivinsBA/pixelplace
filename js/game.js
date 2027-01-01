@@ -156,11 +156,11 @@ export class GameSystem {
     const current=$("my-clan-card"), list=$("clan-list");
     if(current) {
       if(!mine) current.innerHTML='<p class="community-muted">Ты пока не состоишь в клане.</p>';
-      else current.innerHTML='<div class="clan-current-head"><b>'+escapeHtml(mine.name)+'</b><span>'+fmt(mine.total_pixels)+' px всего</span></div><p class="community-muted">'+fmt(mine.member_count)+' участников · '+(mine.my_role==="owner"?"Владелец":"Участник")+'</p>'
-        +(mine.my_role==="owner"&&mine.invite_code?'<div class="clan-code"><span>КОД ВСТУПЛЕНИЯ</span><b>'+escapeHtml(mine.invite_code)+'</b><button data-clan-action="regen-code">Обновить код</button></div>':'')
+      else current.innerHTML='<div class="clan-current-head"><b>'+escapeHtml(mine.name)+'</b><span>'+fmt(mine.total_pixels)+' px всего</span></div><p class="community-muted">'+fmt(mine.member_count)+' участников · '+(mine.my_role==="leader"?"Владелец":"Участник")+'</p>'
+        +(mine.my_role==="leader"&&mine.invite_code?'<div class="clan-code"><span>КОД ВСТУПЛЕНИЯ</span><b>'+escapeHtml(mine.invite_code)+'</b><button data-clan-action="regen-code">Обновить код</button></div>':'')
         +'<button class="action-secondary" data-clan-action="leave">Покинуть клан</button>';
       if(mine?.my_role==="owner") {
-        current.innerHTML+='<div class="clan-members">'+(mine.members||[]).filter(m=>m.member_role!=="owner").map(m=>'<div class="clan-member"><span>'+escapeHtml(m.username)+'</span><button data-clan-action="kick" data-user-id="'+escapeHtml(m.user_id)+'">Исключить</button></div>').join("")+'</div>';
+        current.innerHTML+='<div class="clan-members">'+(mine.members||[]).filter(m=>m.member_role!=="leader").map(m=>'<div class="clan-member"><span>'+escapeHtml(m.username)+'</span><button data-clan-action="kick" data-user-id="'+escapeHtml(m.user_id)+'">Исключить</button></div>').join("")+'</div>';
       }
     }
     if(list) list.innerHTML=this.clans.length?this.clans.map(c=>'<button class="clan-list-row" data-clan-id="'+escapeHtml(c.id)+'"><span><b>'+escapeHtml(c.name)+'</b><small>'+fmt(c.member_count)+' участников</small></span><strong>'+fmt(c.total_pixels)+' px</strong></button>').join(""):'<p class="community-muted">Кланов пока нет. Создай первый!</p>';
@@ -193,7 +193,7 @@ export class GameSystem {
     const clan=this.clans.find(c=>c.id===id); if(!clan)return;
     const box=$("clan-detail"); if(!box)return;
     $("clan-list-view").hidden=true;box.hidden=false;
-    box.innerHTML='<button class="action-secondary" id="clan-detail-back">← К списку кланов</button><h3>'+escapeHtml(clan.name)+'</h3><p class="community-muted">'+escapeHtml(clan.description||"Без описания")+'</p><div class="community-stats"><span>Участники <b>'+fmt(clan.member_count)+'</b></span><span>Пиксели <b>'+fmt(clan.total_pixels)+'</b></span></div><div class="clan-members">'+(clan.members||[]).map(m=>'<div class="clan-member"><span>'+escapeHtml(m.username)+'</span><small>'+(m.member_role==="owner"?"Владелец":"Участник")+'</small></div>').join("")+'</div>';
+    box.innerHTML='<button class="action-secondary" id="clan-detail-back">← К списку кланов</button><h3>'+escapeHtml(clan.name)+'</h3><p class="community-muted">'+escapeHtml(clan.description||"Без описания")+'</p><div class="community-stats"><span>Участники <b>'+fmt(clan.member_count)+'</b></span><span>Пиксели <b>'+fmt(clan.total_pixels)+'</b></span></div><div class="clan-members">'+(clan.members||[]).map(m=>'<div class="clan-member"><span>'+escapeHtml(m.username)+'</span><small>'+(m.member_role==="leader"?"Владелец":"Участник")+'</small></div>').join("")+'</div>';
     $("clan-detail-back").onclick=()=>{box.hidden=true;$("clan-list-view").hidden=false;};
   }
   async openPlayer(id) {
