@@ -38,7 +38,7 @@ export class WorldMap {
     const v = this.view();
     c.save(); c.translate(v.x, v.y); c.scale(v.s, v.s);
     c.fillStyle = "#123849"; c.fillRect(0, 0, this.width, this.height);
-    if (this.zoom >= 1.0) {
+    if (this.zoom >= 2.5) {
       c.strokeStyle = "rgba(190,220,220,.16)"; c.lineWidth = .35 / this.zoom;
       const left = Math.max(0, Math.floor(-v.x / v.s));
       const right = Math.min(this.width, Math.ceil((w - v.x) / v.s));
