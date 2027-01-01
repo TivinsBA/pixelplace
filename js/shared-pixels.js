@@ -122,45 +122,59 @@ export class SharedPixels {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.flush(), 180);
   }
+  async restoreTouchedPixels(items) {
+    try {
+      const filters = items.map(p => `and(x.eq.${p.x},y.eq.${p.y})`).join(",");
+      const { data, error } = await supabase.from("pixel_tiles").select("x,y,color,user_id").or(filters);
+      if (error) throw error;
+      const found = new Set((data || []).map(p => p.x + "," + p.y));
+      for (const p of items) if (!found.has(p.x + "," + p.y)) this.map.deleteRemotePixel(p.x,p.y);
+      for (const p of data || []) this.map.setRemotePixel(p.x,p.y,p.color,p.user_id);
+      this.map.render();
+    } catch (restoreError) { console.warn("Could not restore rejected local pixels:",restoreError); }
+  }
+  async retryItems(items) {
+    if (this.closed || !items.length) return;
+    for (const item of items) this.queue.set(item.x + "," + item.y, item);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.flush(), 2500);
+  }
   async flush() {
     const items = [...this.queue.values()];
     this.queue.clear();
     if (!items.length || this.closed) return;
     const writes = items.filter(pixel => !pixel.erase);
     const erases = items.filter(pixel => pixel.erase);
-    try {
-      if (writes.length) {
+    if (writes.length) {
+      try {
         const payload = writes.map(pixel => ({ x: pixel.x, y: pixel.y, color: pixel.color }));
         const { data, error } = await timeout(supabase.rpc("place_pixels", { p_pixels: payload }), 15000, "Не удалось опубликовать пиксели: тайм-аут.");
         if (error) throw error;
         this.onGameState?.(data);
+      } catch (error) {
+        console.error("PixelPlace placement failed:", error);
+        const permanent = /недостаточно пикселей|некоррект|неверн|необходимо войти|нужно войти|не более 500/i.test(String(error?.message || ""));
+        if (permanent) await this.restoreTouchedPixels(writes);
+        else await this.retryItems(writes);
+        this.onError(error);
       }
-      if (erases.length) {
+    }
+    if (erases.length) {
+      try {
         const payload = erases.map(pixel => ({ x: pixel.x, y: pixel.y }));
         const { error } = await timeout(supabase.rpc("erase_pixels", { p_pixels: payload }), 12000, "Не удалось стереть пиксели: тайм-аут.");
         if (error) throw error;
+      } catch (error) {
+        console.error("PixelPlace erase failed:", error);
+        const permanent = /некоррект|неверн|необходимо войти|нужно войти/i.test(String(error?.message || ""));
+        if (permanent) await this.restoreTouchedPixels(erases);
+        else await this.retryItems(erases);
+        this.onError(error);
       }
-      if (writes.length || erases.length) await this.refreshMyPixelCount();
-    } catch (error) {
-      console.error("PixelPlace pixel sync failed:", error);
-      const message = String(error?.message || "");
-      const permanent = /недостаточно пикселей|некоррект|неверн|необходимо войти|нужно войти|не более 500/i.test(message);
-      if (!this.closed && !permanent) {
-        for (const item of items) this.queue.set(item.x + "," + item.y, item);
-        clearTimeout(this.timer);
-        this.timer = setTimeout(() => this.flush(), 2500);
-      }
-      if (permanent) {
-        try {
-          const filters = items.map(p => `and(x.eq.${p.x},y.eq.${p.y})`).join(",");
-          const { data } = await supabase.from("pixel_tiles").select("x,y,color,user_id").or(filters);
-          const found = new Set((data || []).map(p => p.x + "," + p.y));
-          for (const p of items) if (!found.has(p.x + "," + p.y)) this.map.deleteRemotePixel(p.x,p.y);
-          for (const p of data || []) this.map.setRemotePixel(p.x,p.y,p.color,p.user_id);
-          this.map.render();
-        } catch (restoreError) { console.warn("Could not restore rejected local pixels:",restoreError); }
-      }
-      this.onError(error);
+    }
+    if (writes.length || erases.length) {
+      try { await this.refreshMyPixelCount(); }
+      catch (error) { console.warn("PixelPlace pixel count refresh:",error); }
     }
   }
   async clearMine() {
