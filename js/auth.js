@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v120";
+import { supabase } from "./supabase.js?v=20270102v123";
 const $=id=>document.getElementById(id);
 let mode="login",currentUser=null;
 const emailFor=name=>name.toLowerCase()+"@users.pixelplace.invalid";
@@ -15,6 +15,8 @@ function showAuth(){
 }
 function showApp(user){
  currentUser=user;
+ window.pixelplaceCurrentUser=user;
+ const created=$("profile-created");if(created)created.textContent=user.created_at?new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(user.created_at)):"—";
  const username=(user.user_metadata?.username||user.email?.split("@")[0]||"").toLowerCase();
  const isOwner=user.app_metadata?.role === "owner" && username === "qeo";
  const adminButton=$("admin-button");if(adminButton)adminButton.hidden=!isOwner;
@@ -50,12 +52,12 @@ export async function requireSession(){
 }
 $("profile-button").onclick=()=>{if(!currentUser)return showAuth();$("profile-modal").hidden=false;};
 const adminModal=$("admin-modal");
-$("admin-button")?.addEventListener("click",()=>{if(currentUser?.app_metadata?.role!=="owner" || (currentUser?.user_metadata?.username||currentUser?.email?.split("@")[0]||"").toLowerCase()!=="qeo")return;const count=$("pixel-count")?.textContent||"—";$("admin-pixel-count").textContent=count;adminModal.hidden=false;});
+$("admin-button")?.addEventListener("click",()=>{if(currentUser?.app_metadata?.role!=="owner" || (currentUser?.user_metadata?.username||currentUser?.email?.split("@")[0]||"").toLowerCase()!=="qeo")return;const count=$("pixel-count")?.textContent||"—";$("admin-pixel-count").textContent=count;adminModal.hidden=false;window.dispatchEvent(new CustomEvent("pixelplace:admin-open"));});
 $("admin-close")?.addEventListener("click",()=>{adminModal.hidden=true;});
 $("admin-backdrop")?.addEventListener("click",()=>{adminModal.hidden=true;});
 $("profile-close").onclick=()=>{$("profile-modal").hidden=true;};
 $("profile-backdrop").onclick=()=>{$("profile-modal").hidden=true;};
 $("sign-out").onclick=async()=>{const {error}=await supabase.auth.signOut();if(error){alert(error.message);return;}currentUser=null;$("profile-modal").hidden=true;showAuth();setMode("login");};
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){$("admin-modal").hidden=true;$("profile-modal").hidden=true;if(currentUser)$("auth-screen").hidden=true;}});
-supabase.auth.onAuthStateChange((_event,session)=>{if(session){showApp(session.user);}else if(currentUser){currentUser=null;showAuth();}window.dispatchEvent(new CustomEvent("pixelplace:session",{detail:session||null}));});
+supabase.auth.onAuthStateChange((_event,session)=>{if(session){showApp(session.user);}else if(currentUser){currentUser=null;window.pixelplaceCurrentUser=null;showAuth();}window.dispatchEvent(new CustomEvent("pixelplace:session",{detail:session||null}));});
 setMode("login");
