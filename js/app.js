@@ -1,6 +1,5 @@
 import { WorldMap } from "./world-map.js?v=20270102";
 import { COLORS } from "./palette.js?v=20270102";
-import { requireSession } from "./auth.js?v=20270102";
 import { SharedPixels } from "./shared-pixels.js?v=20270102";
 import { supabase } from "./supabase.js?v=20270102";
 
@@ -153,11 +152,15 @@ async function connectSession(session) {
     const instance = new SharedPixels(map, session.user);
     shared = instance;
     instance.onError = error => toast("Не удалось сохранить пиксели: " + error.message, "error");
-    setConnection("Подключаем карту…", "loading");
+    instance.onRealtimeStatus = (state, error) => {
+      if (state === "online") setConnection("Общая карта онлайн", "online");
+      else if (error) console.warn("PixelPlace realtime:", error.message);
+    };
+    setConnection("Загружаем карту…", "loading");
     try {
       await bounded(instance.start(), 45000, "Загрузка общей карты заняла больше 45 секунд. Проверь Supabase и интернет.");
       if (generation !== connectionGeneration) { await instance.stop(); return; }
-      setConnection("Общая карта онлайн", "online");
+      setConnection(instance.realtimeConnected ? "Общая карта онлайн" : "Карта загружена · синхронизация", "online");
     } catch (error) {
       console.error("PixelPlace sync error:", error);
       await instance.stop();
@@ -181,7 +184,6 @@ supabase.auth.onAuthStateChange((event, session) => {
   if (event === "INITIAL_SESSION") return;
   setTimeout(() => { connectSession(session); }, 0);
 });
-await requireSession();
 try {
   const { data: { session }, error } = await bounded(
     supabase.auth.getSession(), 10000, "Supabase не ответил при проверке аккаунта."
