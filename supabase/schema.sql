@@ -1,4 +1,4 @@
--- PixelPlace database setup. Run once in Supabase SQL Editor.
+-- Pixelization database setup. Run once in Supabase SQL Editor.
 create table if not exists public.pixel_tiles (
   x integer not null check (x >= 0 and x < 720),
   y integer not null check (y >= 0 and y < 360),
