@@ -22,7 +22,7 @@ export class GameSystem {
     this.applyOwnerBrush();
     if(!user) { this.state=null; this.renderState(); return; }
     try { this.setState(await this.rpc("get_game_state")); }
-    catch(error) { console.warn("PixelPlace game state:",error); }
+    catch(error) { console.warn("Pixelization game state:",error); }
     await this.refreshClans().catch(error=>console.warn("Clan state:",error));
   }
   setState(state) { if(state){this.state=state;this.renderState();} }
@@ -208,7 +208,7 @@ export class GameSystem {
       $("preview-name").textContent=p.username||"Игрок";
       $("preview-level").textContent="Уровень "+fmt(p.level);
       $("preview-total").textContent=fmt(p.total_placed)+" пикселей закрашено";
-      $("preview-created").textContent="В PixelPlace с "+dateText(p.created_at);
+      $("preview-created").textContent="В Pixelization с "+dateText(p.created_at);
       const link=$("preview-clan-link");
       if(p.clan?.id){link.hidden=false;link.textContent="Клан: "+p.clan.name;link.dataset.clanId=p.clan.id;}
       else {link.hidden=true;link.dataset.clanId="";}
