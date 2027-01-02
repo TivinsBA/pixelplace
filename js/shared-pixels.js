@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v122";
+import { supabase } from "./supabase.js?v=20270102v129";
 
 const timeout = (promise, ms, message) => {
   let timer;
@@ -94,7 +94,7 @@ export class SharedPixels {
         );
         if (error) throw error;
         for (const pixel of data || []) {
-          this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
+          this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id, pixel.username);
           if (pixel.updated_at && pixel.updated_at > newest) newest = pixel.updated_at;
         }
         if (!data || data.length < pageSize) break;
@@ -113,7 +113,7 @@ export class SharedPixels {
     const pixel = payload.new || payload.old;
     if (!pixel) return;
     if (payload.eventType === "DELETE") this.map.deleteRemotePixel(pixel.x, pixel.y);
-    else this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id);
+    else this.map.setRemotePixel(pixel.x, pixel.y, pixel.color, pixel.user_id, pixel.username);
     this.map.render();
   }
   enqueue(pixel) {
@@ -125,7 +125,7 @@ export class SharedPixels {
   async restoreTouchedPixels(items) {
     try {
       const filters = items.map(p => `and(x.eq.${p.x},y.eq.${p.y})`).join(",");
-      const { data, error } = await supabase.from("pixel_tiles").select("x,y,color,user_id").or(filters);
+      const { data, error } = await supabase.from("pixel_tiles").select("x,y,color,user_id,username").or(filters);
       if (error) throw error;
       const found = new Set((data || []).map(p => p.x + "," + p.y));
       for (const p of items) if (!found.has(p.x + "," + p.y)) this.map.deleteRemotePixel(p.x,p.y);
