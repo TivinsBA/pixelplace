@@ -1,9 +1,9 @@
-import "./auth.js?v=20270102v132";
-import { GameSystem } from "./game.js?v=20270102v132";
-import { WorldMap } from "./world-map.js?v=20270102v132";
-import { COLORS } from "./palette.js?v=20270102v132";
-import { SharedPixels } from "./shared-pixels.js?v=20270102v132";
-import { supabase } from "./supabase.js?v=20270102v132";
+import "./auth.js?v=20270102v133";
+import { GameSystem } from "./game.js?v=20270102v133";
+import { WorldMap } from "./world-map.js?v=20270102v133";
+import { COLORS } from "./palette.js?v=20270102v133";
+import { SharedPixels } from "./shared-pixels.js?v=20270102v133";
+import { supabase } from "./supabase.js?v=20270102v133";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
@@ -88,6 +88,7 @@ setColor(0);
 map.onChange = () => {
   refresh();
   const count = map.pending.size;
+  map.setPendingLimit(game.getAvailablePixels());
   if ($("pending-count")) $("pending-count").textContent = count.toLocaleString("ru-RU");
   if ($("commit-pixels")) $("commit-pixels").disabled = count === 0;
   if ($("cancel-pixels")) $("cancel-pixels").disabled = count === 0;
@@ -173,9 +174,10 @@ document.addEventListener("keydown",e=>{
 });
 $("go-coordinates").addEventListener("click", () => { const x=Number($("coord-x").value), y=Number($("coord-y").value); if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=map.width||y>=map.height){toast("Координаты должны быть целыми числами от 0 до 11999.","error");return;} map.goTo(x,y); toast("Переход к X "+x+" · Y "+y,"success"); });
 $("commit-pixels").addEventListener("click", () => {
-  const count = map.pending.size;
+  const count = [...map.pending.values()].filter(pixel => !pixel.erase).length;
   if (!count) return;
   const available = game.getAvailablePixels();
+  map.setPendingLimit(available);
   if (count > available) return toast("Недостаточно пикселей. Доступно: " + available + ".", "error");
   if (!confirm("Закрасить выбранные пиксели? Будет опубликовано: " + count.toLocaleString("ru-RU") + ".")) return;
   if (!shared) return toast("Карта ещё не подключена. Пиксели пока не опубликованы.", "error");
