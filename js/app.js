@@ -24,7 +24,7 @@ window.addEventListener("unhandledrejection", event => {
 });
 const map = new WorldMap($("world-canvas"), { width: 12000, height: 12000 });
 const game = new GameSystem(map);
-window.pixelizationGame = game;
+window.pixelplaceGame = game;
 let selected = 0, mode = "draw", shared = null;
 
 function toast(message, type = "info") {
@@ -256,7 +256,7 @@ supabase.auth.onAuthStateChange((event, session) => {
   if (event === "INITIAL_SESSION") return;
   setTimeout(() => { void connectSession(session); }, 0);
 });
-window.addEventListener("pixelization:session", event => {
+window.addEventListener("pixelplace:session", event => {
   setTimeout(() => { void connectSession(event.detail || null); }, 0);
 });
 
