@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b121a"><meta name="description" content="PixelPlace — общая пиксельная карта мира.">
-<title>PixelPlace — World Canvas</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b121a"><meta name="description" content="Pixelization — общая пиксельная карта мира.">
+<title>Pixelization — World Canvas</title><link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/base.css"><link rel="stylesheet" href="css/layout.css"><link rel="stylesheet" href="css/map.css"><link rel="stylesheet" href="css/auth.css"><link rel="stylesheet" href="css/docks.css?v=7">
@@ -11,7 +11,7 @@
 <body>
 <div id="app">
 <header class="topbar">
-<a class="brand" href="./" aria-label="PixelPlace"><span class="brand-mark">P</span><span class="brand-copy"><b>pixelplace</b><small>WORLD CANVAS</small></span></a>
+<a class="brand" href="./" aria-label="Pixelization"><span class="brand-mark">P</span><span class="brand-copy"><b>pixelization</b><small></small></span></a>
 <div class="top-status"><span id="pixel-count">0 пикселей</span></div>
 <div class="user-menu"><button id="admin-button" class="admin-button" type="button" hidden>⚙ Админ-панель</button><span id="user-name">Гость</span><button id="profile-button" class="avatar" type="button" aria-label="Открыть профиль" title="Профиль"><span id="avatar-letter">?</span></button></div>
 </header>
@@ -53,7 +53,7 @@
 <section id="auth-screen" class="auth-screen" hidden role="dialog" aria-modal="true" aria-labelledby="auth-title">
 <div class="auth-backdrop"></div><div class="auth-card">
 <button class="auth-close" id="auth-close" type="button" aria-label="Закрыть окно" title="Закрыть">×</button>
-<div class="auth-brand"><span class="brand-mark">P</span><div><b id="auth-title">Добро пожаловать</b><small>PIXELPLACE · WORLD CANVAS</small></div></div>
+<div class="auth-brand"><span class="brand-mark">P</span><div><b id="auth-title">Добро пожаловать</b><small>PIXELPLACE · </small></div></div>
 <p class="auth-intro" id="auth-intro">Войди в свой аккаунт, чтобы рисовать на общей карте мира.</p>
 <div class="auth-tabs"><button id="tab-login" class="selected" type="button">Вход</button><button id="tab-register" type="button">Регистрация</button></div>
 <form id="auth-form"><label>Логин<input id="auth-username" autocomplete="username" minlength="3" maxlength="20" required placeholder="Твой логин"></label>
@@ -66,17 +66,17 @@
 <section id="profile-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="profile-title">
 <div class="modal-backdrop" id="profile-backdrop"></div><div class="profile-card">
 <div class="profile-head"><div><span class="eyebrow">АККАУНТ PIXELPLACE</span><h2 id="profile-title">Твой профиль</h2></div><button id="profile-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
-<div class="profile-identity"><div class="profile-avatar" id="profile-avatar-letter">?</div><div><b id="profile-username">Игрок</b><small>Участник PixelPlace</small></div></div>
+<div class="profile-identity"><div class="profile-avatar" id="profile-avatar-letter">?</div><div><b id="profile-username">Игрок</b><small>Участник Pixelization</small></div></div>
 <div class="profile-detail"><span>ЛОГИН</span><b id="profile-login">—</b></div><div class="profile-detail"><span>ПОЧТА ДЛЯ СВЯЗИ</span><b id="profile-email">Не указана</b></div><div class="profile-detail"><span>МОИ ПИКСЕЛИ НА КАРТЕ</span><b id="profile-pixels">Загрузка…</b></div><div class="profile-detail"><span>ДАТА РЕГИСТРАЦИИ</span><b id="profile-created">—</b></div><div class="profile-detail" id="profile-clan-row" hidden><span>КЛАН</span><b><button type="button" id="profile-clan-link" class="text-link">—</button></b></div>
-<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-meta-row"><div class="profile-version">Версия сайта: <b id="site-version">0.127</b></div><div class="profile-connection"><span class="status-dot"></span><span id="connection-status" data-state="loading">Запуск приложения…</span></div></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
+<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-meta-row"><div class="profile-version">Версия сайта: <b id="site-version">0.128</b></div><div class="profile-connection"><span class="status-dot"></span><span id="connection-status" data-state="loading">Запуск приложения…</span></div></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
 </div></section>
 
 <section id="admin-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
 <div class="modal-backdrop" id="admin-backdrop"></div><div class="profile-card admin-card">
 <div class="profile-head"><div><span class="eyebrow">PIXELPLACE · OWNER CONTROL</span><h2 id="admin-title">Панель владельца</h2></div><button id="admin-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
 <p class="admin-intro">Доступ владельца подтверждён.</p>
-<div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.127</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
-<div id="owner-brush-control" class="owner-brush-control" hidden><label for="owner-brush-size">Размер кисти владельца <b id="owner-brush-value">1 px</b></label><input id="owner-brush-size" type="range" min="1" max="8" step="1" value="1"><small>Только владелец может рисовать кистью до 8 пикселей.</small></div><div class="admin-users"><h3>Пользователи PixelPlace</h3><div id="admin-user-list"><p class="community-muted">Нажми, чтобы загрузить список.</p></div></div><p class="admin-note">Панель владельца доступна только аккаунту qeo.</p>
+<div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.128</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
+<div id="owner-brush-control" class="owner-brush-control" hidden><label for="owner-brush-size">Размер кисти владельца <b id="owner-brush-value">1 px</b></label><input id="owner-brush-size" type="range" min="1" max="8" step="1" value="1"><small>Только владелец может рисовать кистью до 8 пикселей.</small></div><div class="admin-users"><h3>Пользователи Pixelization</h3><div id="admin-user-list"><p class="community-muted">Нажми, чтобы загрузить список.</p></div></div><p class="admin-note">Панель владельца доступна только аккаунту qeo.</p>
 </div></section>
 <section id="community-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="community-title">
 <div class="modal-backdrop" id="community-backdrop"></div><div class="profile-card community-card">
@@ -106,7 +106,7 @@ window.addEventListener("unhandledrejection", function(event){
  const status=document.getElementById("connection-status");
  if(status){status.textContent="Ошибка запуска: "+(event.reason?.message||"ошибка модуля");status.dataset.state="offline";}
 });
-window.__pixelplaceBootTimer = setTimeout(function(){
+window.__pixelizationBootTimer = setTimeout(function(){
  const status=document.getElementById("connection-status");
  if(status && status.dataset.state==="loading"){
   status.textContent="Запуск завис: модуль приложения не завершил загрузку";
@@ -114,5 +114,5 @@ window.__pixelplaceBootTimer = setTimeout(function(){
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270102v127" onload="clearTimeout(window.__pixelplaceBootTimer)" onerror="clearTimeout(window.__pixelplaceBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102v128" onload="clearTimeout(window.__pixelizationBootTimer)" onerror="clearTimeout(window.__pixelizationBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
