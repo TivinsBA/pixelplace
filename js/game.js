@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v127";
+import { supabase } from "./supabase.js?v=20270102v129";
 
 const $ = id => document.getElementById(id);
 const fmt = value => Number(value || 0).toLocaleString("ru-RU");
