@@ -158,6 +158,8 @@ export class GameSystem {
       const link=$("profile-clan-link");
       if(link){link.textContent=mine?mine.name:"—";link.dataset.clanId=mine?.id||"";}
     }
+    const createSection=$("clan-create-section");
+    if(createSection) createSection.hidden=Boolean(mine);
     this.renderClans(mine);
   }
   renderClans(mine) {
