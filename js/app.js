@@ -87,14 +87,15 @@ COLORS.forEach((color, index) => {
 setColor(0);
 map.onChange = () => {
   refresh();
-  const count = map.pending.size;
   map.setPendingLimit(game.getAvailablePixels());
+  const count = map.pending.size;
   if ($("pending-count")) $("pending-count").textContent = count.toLocaleString("ru-RU");
   if ($("commit-pixels")) $("commit-pixels").disabled = count === 0;
   if ($("cancel-pixels")) $("cancel-pixels").disabled = count === 0;
   if ($("undo-pixel")) $("undo-pixel").disabled = count === 0;
   if ($("available-count")) $("available-count").textContent = game.getAvailablePixels().toLocaleString("ru-RU");
 };
+map.setPendingLimit(game.getAvailablePixels());
 map.onPointer = ({ x, y }) => {
   $("coordinates").textContent = `X ${String(x).padStart(3, "0")} · Y ${String(y).padStart(3, "0")}`;
   $("stat-coords").textContent = x + ", " + y;
