@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v129";
+import { supabase } from "./supabase.js?v=20270102v130";
 const $=id=>document.getElementById(id);
 let mode="login",currentUser=null;
 const emailFor=name=>name.toLowerCase()+"@users.pixelplace.invalid";
