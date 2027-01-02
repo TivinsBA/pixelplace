@@ -1,4 +1,4 @@
-/* PixelPlace floating map workspace — loaded after legacy responsive styles */
+/* Pixelization floating map workspace — loaded after legacy responsive styles */
 html,body,#app{height:100%;min-height:0;overflow:hidden}
 #app{display:flex;flex-direction:column}
 #app>.topbar{flex:0 0 64px;height:64px;min-height:64px}
