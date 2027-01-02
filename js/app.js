@@ -1,9 +1,9 @@
-import "./auth.js?v=20270102v129";
-import { GameSystem } from "./game.js?v=20270102v129";
-import { WorldMap } from "./world-map.js?v=20270102v129";
-import { COLORS } from "./palette.js?v=20270102v129";
-import { SharedPixels } from "./shared-pixels.js?v=20270102v129";
-import { supabase } from "./supabase.js?v=20270102v129";
+import "./auth.js?v=20270102v130";
+import { GameSystem } from "./game.js?v=20270102v130";
+import { WorldMap } from "./world-map.js?v=20270102v130";
+import { COLORS } from "./palette.js?v=20270102v130";
+import { SharedPixels } from "./shared-pixels.js?v=20270102v130";
+import { supabase } from "./supabase.js?v=20270102v130";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
