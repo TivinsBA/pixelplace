@@ -210,10 +210,6 @@ export class WorldMap {
     this.canvas.addEventListener("pointerup", finish);
     this.canvas.addEventListener("pointercancel", finish);
     this.canvas.addEventListener("contextmenu", e => e.preventDefault());
-    this.canvas.addEventListener("dblclick", e => {
-      const r=this.canvas.getBoundingClientRect();
-      this.zoomAt(e.clientX-r.left,e.clientY-r.top,1.45);
-    });
     this.canvas.addEventListener("wheel", e => {
       e.preventDefault(); const r = this.canvas.getBoundingClientRect();
       this.zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.12 : .89);
