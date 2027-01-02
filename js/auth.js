@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v130";
+import { supabase } from "./supabase.js?v=20270102v132";
 const $=id=>document.getElementById(id);
 let mode="login",currentUser=null;
 const emailFor=name=>name.toLowerCase()+"@users.pixelplace.invalid";
@@ -70,17 +70,21 @@ window.addEventListener("pixelplace:inspect-player",async event=>{
  $("preview-clan-link").hidden=true;
  modal.hidden=false;
  try{
-  const [profileResult,progressResult]=await Promise.all([
-   supabase.from("profiles").select("username,display_name,created_at").eq("id",userId).maybeSingle(),
-   supabase.from("player_progress").select("level,total_placed").eq("user_id",userId).maybeSingle()
-  ]);
-  if(profileResult.error)throw profileResult.error;
-  if(progressResult.error)throw progressResult.error;
-  const profile=profileResult.data||{},progress=progressResult.data||{};
-  $("preview-name").textContent=profile.display_name||profile.username||username||"Игрок";
-  $("preview-level").textContent=String(progress.level??1);
-  $("preview-total").textContent=Number(progress.total_placed||0).toLocaleString("ru-RU");
-  $("preview-created").textContent=profile.created_at?new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(profile.created_at)):"—";
+  // Use the SECURITY DEFINER RPC: direct SELECT is restricted by RLS
+  // and silently returns no row for other players.
+  const {data:player,error}=await supabase.rpc("get_player_profile",{p_user_id:userId});
+  if(error)throw error;
+  if(!player)throw new Error("Профиль игрока не найден");
+  $("preview-name").textContent=player.username||username||"Игрок";
+  $("preview-level").textContent=String(player.level??1);
+  $("preview-total").textContent=Number(player.total_placed??0).toLocaleString("ru-RU");
+  $("preview-created").textContent=player.created_at?new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(player.created_at)):"—";
+  const clanButton=$("preview-clan-link");
+  if(player.clan?.name){
+   clanButton.textContent="Клан: "+player.clan.name;
+   clanButton.hidden=false;
+  }
+
  }catch(error){
   console.warn("Player profile lookup failed:",error);
   $("preview-level").textContent="—";
