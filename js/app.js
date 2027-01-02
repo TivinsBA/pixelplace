@@ -1,9 +1,9 @@
-import "./auth.js?v=20270102v124";
+import "./auth.js?v=20270102v128";
 import { GameSystem } from "./game.js?v=20270102v127";
-import { WorldMap } from "./world-map.js?v=20270102v124";
-import { COLORS } from "./palette.js?v=20270102v124";
-import { SharedPixels } from "./shared-pixels.js?v=20270102v124";
-import { supabase } from "./supabase.js?v=20270102v124";
+import { WorldMap } from "./world-map.js?v=20270102v128";
+import { COLORS } from "./palette.js?v=20270102v128";
+import { SharedPixels } from "./shared-pixels.js?v=20270102v128";
+import { supabase } from "./supabase.js?v=20270102v128";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
@@ -11,7 +11,7 @@ window.addEventListener("error", event => {
   if (status) {
     status.textContent = "Ошибка приложения";
     status.dataset.state = "offline";
-    console.error("PixelPlace runtime error:", event.error || event.message);
+    console.error("Pixelization runtime error:", event.error || event.message);
   }
 });
 window.addEventListener("unhandledrejection", event => {
@@ -19,12 +19,12 @@ window.addEventListener("unhandledrejection", event => {
   if (status) {
     status.textContent = "Ошибка приложения";
     status.dataset.state = "offline";
-    console.error("PixelPlace async error:", event.reason);
+    console.error("Pixelization async error:", event.reason);
   }
 });
 const map = new WorldMap($("world-canvas"), { width: 12000, height: 12000 });
 const game = new GameSystem(map);
-window.pixelplaceGame = game;
+window.pixelizationGame = game;
 let selected = 0, mode = "draw", shared = null;
 
 function toast(message, type = "info") {
@@ -69,7 +69,7 @@ function refresh() {
 }
 function setConnection(text, state = "online") {
   const status = $("connection-status");
-  if (!status) { console.error("PixelPlace: отсутствует #connection-status"); return; }
+  if (!status) { console.error("Pixelization: отсутствует #connection-status"); return; }
   status.textContent = text;
   status.dataset.state = state;
 }
@@ -208,7 +208,7 @@ async function connectSession(session) {
     shared = null;
     if (previous) {
       try { await bounded(previous.stop(), 5000, "Не удалось закрыть старое подключение."); }
-      catch (stopError) { console.warn("PixelPlace: старое подключение не закрылось вовремя", stopError); }
+      catch (stopError) { console.warn("Pixelization: старое подключение не закрылось вовремя", stopError); }
     }
 
     const instance = new SharedPixels(map, session.user);
@@ -218,7 +218,7 @@ async function connectSession(session) {
     instance.onRealtimeStatus = (state, error) => {
       if (generation !== connectionGeneration) return;
       if (state === "online") setConnection("Общая карта онлайн", "online");
-      else if (error) console.warn("PixelPlace realtime:", error.message);
+      else if (error) console.warn("Pixelization realtime:", error.message);
     };
 
     setConnection("Загружаем пиксели карты…", "loading");
@@ -233,7 +233,7 @@ async function connectSession(session) {
       setConnection(instance.realtimeConnected ? "Общая карта онлайн" : "Карта загружена · синхронизация", "online");
       toast("Карта загружена. Можно рисовать.", "success");
     } catch (error) {
-      console.error("PixelPlace sync error:", error);
+      console.error("Pixelization sync error:", error);
       await instance.stop();
       if (generation !== connectionGeneration) return;
       if (shared === instance) shared = null;
@@ -256,7 +256,7 @@ supabase.auth.onAuthStateChange((event, session) => {
   if (event === "INITIAL_SESSION") return;
   setTimeout(() => { void connectSession(session); }, 0);
 });
-window.addEventListener("pixelplace:session", event => {
+window.addEventListener("pixelization:session", event => {
   setTimeout(() => { void connectSession(event.detail || null); }, 0);
 });
 
@@ -268,7 +268,7 @@ try {
   if (error) throw error;
   await connectSession(data?.session || null);
 } catch (error) {
-  console.error("PixelPlace session error:", error);
+  console.error("Pixelization session error:", error);
   setConnection("Ошибка проверки аккаунта", "offline");
   toast("Не удалось проверить аккаунт: " + error.message, "error");
 }
