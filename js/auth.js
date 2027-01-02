@@ -57,6 +57,37 @@ $("admin-close")?.addEventListener("click",()=>{adminModal.hidden=true;});
 $("admin-backdrop")?.addEventListener("click",()=>{adminModal.hidden=true;});
 $("profile-close").onclick=()=>{$("profile-modal").hidden=true;};
 $("profile-backdrop").onclick=()=>{$("profile-modal").hidden=true;};
+$("preview-close")?.addEventListener("click",()=>{$("preview-modal").hidden=true;});
+$("preview-backdrop")?.addEventListener("click",()=>{$("preview-modal").hidden=true;});
+window.addEventListener("pixelplace:inspect-player",async event=>{
+ const {userId,username}=event.detail||{};
+ if(!userId)return;
+ const modal=$("preview-modal");
+ $("preview-name").textContent=username||"Игрок";
+ $("preview-level").textContent="Загрузка…";
+ $("preview-total").textContent="Загрузка…";
+ $("preview-created").textContent="Загрузка…";
+ $("preview-clan-link").hidden=true;
+ modal.hidden=false;
+ try{
+  const [profileResult,progressResult]=await Promise.all([
+   supabase.from("profiles").select("username,display_name,created_at").eq("id",userId).maybeSingle(),
+   supabase.from("player_progress").select("level,total_placed").eq("user_id",userId).maybeSingle()
+  ]);
+  if(profileResult.error)throw profileResult.error;
+  if(progressResult.error)throw progressResult.error;
+  const profile=profileResult.data||{},progress=progressResult.data||{};
+  $("preview-name").textContent=profile.display_name||profile.username||username||"Игрок";
+  $("preview-level").textContent=String(progress.level??1);
+  $("preview-total").textContent=Number(progress.total_placed||0).toLocaleString("ru-RU");
+  $("preview-created").textContent=profile.created_at?new Intl.DateTimeFormat("ru-RU",{day:"2-digit",month:"long",year:"numeric"}).format(new Date(profile.created_at)):"—";
+ }catch(error){
+  console.warn("Player profile lookup failed:",error);
+  $("preview-level").textContent="—";
+  $("preview-total").textContent="—";
+  $("preview-created").textContent="Профиль недоступен";
+ }
+});
 $("sign-out").onclick=async()=>{const {error}=await supabase.auth.signOut();if(error){alert(error.message);return;}currentUser=null;$("profile-modal").hidden=true;showAuth();setMode("login");};
 window.addEventListener("keydown",e=>{if(e.key==="Escape"){$("admin-modal").hidden=true;$("profile-modal").hidden=true;if(currentUser)$("auth-screen").hidden=true;}});
 supabase.auth.onAuthStateChange((_event,session)=>{if(session){showApp(session.user);}else if(currentUser){currentUser=null;window.pixelplaceCurrentUser=null;showAuth();}window.dispatchEvent(new CustomEvent("pixelplace:session",{detail:session||null}));});
