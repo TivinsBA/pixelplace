@@ -23,9 +23,9 @@ jobs:
           enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
-          name: pixelplace-site
+          name: pixelization-site
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: pixelplace-site
+          artifact_name: pixelization-site
