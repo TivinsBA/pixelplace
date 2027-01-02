@@ -7,7 +7,7 @@ export class WorldMap {
     this.pixels = new Map(); this.owners = new Map(); this.pending = new Map(); this.userId = null;
     this.zoom = 1.5;
     this.maxZoom = 100; this.showGrid = true; this.offsetX = 0; this.offsetY = 0;
-    this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
+    this.color = "#18212B"; this.mode = "draw"; this.brush = 1; this.pendingLimit = Infinity;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
     this.onChange = () => {}; this.onPointer = () => {}; this.onZoom = () => {};
     this.onPixel = () => {}; this.onPick = () => {}; this.onInspect = () => {};
@@ -87,6 +87,19 @@ export class WorldMap {
   setColor(color) { this.color = color; }
   setMode(mode) { this.mode = mode; }
   setBrush(size) { this.brush = Math.max(1, Math.min(8, Number(size) || 1)); }
+  setPendingLimit(limit) {
+    this.pendingLimit = Math.max(0, Math.floor(Number(limit) || 0));
+    let drawCount = [...this.pending.values()].filter(pixel => !pixel.erase).length;
+    let removed = 0;
+    if (drawCount > this.pendingLimit) {
+      for (const [key, pixel] of [...this.pending.entries()].reverse()) {
+        if (drawCount <= this.pendingLimit) break;
+        if (!pixel.erase) { this.pending.delete(key); drawCount--; removed++; }
+      }
+      this.draw();
+    }
+    return removed;
+  }
   paint(p) {
     if (p.x < 0 || p.y < 0 || p.x >= this.width || p.y >= this.height) return;
     for (let yy = 0; yy < this.brush; yy++) for (let xx = 0; xx < this.brush; xx++) {
@@ -98,6 +111,7 @@ export class WorldMap {
         if (!owner || !this.userId || owner !== this.userId) continue;
         this.pending.set(key, { x, y, erase: true });
       } else if (this.mode === "draw") {
+        if (!this.pending.has(key) && [...this.pending.values()].filter(pixel => !pixel.erase).length >= this.pendingLimit) continue;
         this.pending.set(key, { x, y, color: this.color });
       }
     }
