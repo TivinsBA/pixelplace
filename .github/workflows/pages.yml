@@ -1,4 +1,4 @@
-name: Deploy PixelPlace to GitHub Pages
+name: Deploy Pixelization to GitHub Pages
 on:
   push:
     branches: [main]
