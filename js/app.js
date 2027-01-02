@@ -1,9 +1,9 @@
-import "./auth.js?v=20270102v128";
-import { GameSystem } from "./game.js?v=20270102v128";
-import { WorldMap } from "./world-map.js?v=20270102v128";
-import { COLORS } from "./palette.js?v=20270102v128";
-import { SharedPixels } from "./shared-pixels.js?v=20270102v128";
-import { supabase } from "./supabase.js?v=20270102v128";
+import "./auth.js?v=20270102v129";
+import { GameSystem } from "./game.js?v=20270102v129";
+import { WorldMap } from "./world-map.js?v=20270102v129";
+import { COLORS } from "./palette.js?v=20270102v129";
+import { SharedPixels } from "./shared-pixels.js?v=20270102v129";
+import { supabase } from "./supabase.js?v=20270102v129";
 
 const $ = id => document.getElementById(id);
 window.addEventListener("error", event => {
@@ -121,6 +121,45 @@ $("tool-picker").addEventListener("click", () => setMode("picker"));
 $("zoom-in").addEventListener("click", () => map.zoomAtCenter(1.25));
 $("zoom-out").addEventListener("click", () => map.zoomAtCenter(.8));
 $("zoom-home").addEventListener("click", () => map.resetView());
+$("grid-toggle")?.addEventListener("click", e => {
+  const button=e.currentTarget, visible=button.getAttribute("aria-pressed")!=="true";
+  map.setGridVisible(visible);
+  button.setAttribute("aria-pressed",String(visible));
+  button.classList.toggle("active",visible);
+  button.title=visible?"Скрыть сетку":"Показать сетку";
+});
+const fullscreenButton=$("fullscreen-toggle");
+fullscreenButton?.addEventListener("click",async()=>{
+  try{
+    if(document.fullscreenElement) await document.exitFullscreen();
+    else await $("app").requestFullscreen();
+  }catch(error){toast("Полный экран недоступен в этом браузере.","error");}
+});
+document.addEventListener("fullscreenchange",()=>{
+  if(fullscreenButton){
+    const active=Boolean(document.fullscreenElement);
+    fullscreenButton.classList.toggle("active",active);
+    fullscreenButton.title=active?"Выйти из полного экрана":"Полный экран";
+    fullscreenButton.setAttribute("aria-label",active?"Выйти из полного экрана":"Полный экран");
+  }
+  map.resize();
+});
+document.addEventListener("keydown",e=>{
+  const target=e.target;
+  if(target?.matches?.("input,textarea,select,[contenteditable=true]"))return;
+  if(e.ctrlKey||e.metaKey){
+    if(e.key.toLowerCase()==="z"){e.preventDefault();map.undoPendingPixel();}
+    return;
+  }
+  if(e.altKey)return;
+  const key=e.key.toLowerCase();
+  if(key==="b")setMode("draw");
+  else if(key==="e")setMode("erase");
+  else if(key==="i")setMode("picker");
+  else if(key==="+"||key==="=")map.zoomAtCenter(1.2);
+  else if(key==="-")map.zoomAtCenter(.83);
+  else if(key==="0")map.resetView();
+});
 $("go-coordinates").addEventListener("click", () => { const x=Number($("coord-x").value), y=Number($("coord-y").value); if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||y<0||x>=map.width||y>=map.height){toast("Координаты должны быть целыми числами от 0 до 11999.","error");return;} map.goTo(x,y); toast("Переход к X "+x+" · Y "+y,"success"); });
 $("commit-pixels").addEventListener("click", () => {
   const count = map.pending.size;
