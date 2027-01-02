@@ -6,7 +6,7 @@ export class WorldMap {
     this.width = width; this.height = height;
     this.pixels = new Map(); this.owners = new Map(); this.pending = new Map(); this.userId = null;
     this.zoom = 1.5;
-    this.maxZoom = 100; this.offsetX = 0; this.offsetY = 0;
+    this.maxZoom = 100; this.showGrid = true; this.offsetX = 0; this.offsetY = 0;
     this.color = "#18212B"; this.mode = "draw"; this.brush = 1;
     this.drag = null; this.pointers = new Map(); this.pinch = null;
     this.onChange = () => {}; this.onPointer = () => {}; this.onZoom = () => {};
@@ -39,7 +39,7 @@ export class WorldMap {
     const v = this.view();
     c.save(); c.translate(v.x, v.y); c.scale(v.s, v.s);
     c.fillStyle = "#123849"; c.fillRect(0, 0, this.width, this.height);
-    if (this.zoom >= 1) {
+    if (this.showGrid && this.zoom >= 1) {
       c.strokeStyle = "rgba(190,220,220,.16)"; c.lineWidth = .55 / this.zoom;
       const left = Math.max(0, Math.floor(-v.x / v.s));
       const right = Math.min(this.width, Math.ceil((w - v.x) / v.s));
@@ -48,13 +48,19 @@ export class WorldMap {
       for (let x = left; x <= right; x++) { c.beginPath(); c.moveTo(x, top); c.lineTo(x, bottom); c.stroke(); }
       for (let y = top; y <= bottom; y++) { c.beginPath(); c.moveTo(left, y); c.lineTo(right, y); c.stroke(); }
     }
+    const minX = Math.max(0, Math.floor(-v.x / v.s) - 1);
+    const maxX = Math.min(this.width - 1, Math.ceil((w - v.x) / v.s) + 1);
+    const minY = Math.max(0, Math.floor(-v.y / v.s) - 1);
+    const maxY = Math.min(this.height - 1, Math.ceil((h - v.y) / v.s) + 1);
     for (const [key, color] of this.pixels) {
       const comma = key.indexOf(","), x = Number(key.slice(0, comma)), y = Number(key.slice(comma + 1));
+      if (x < minX || x > maxX || y < minY || y > maxY) continue;
       c.fillStyle = color; c.fillRect(x, y, 1, 1);
     }
     // Pending pixels are a local preview only; they are not saved or broadcast.
     for (const [key, pixel] of this.pending) {
       const comma = key.indexOf(","), x = Number(key.slice(0, comma)), y = Number(key.slice(comma + 1));
+      if (x < minX || x > maxX || y < minY || y > maxY) continue;
       if (pixel.erase) {
         c.fillStyle = "rgba(255,255,255,.62)";
         c.fillRect(x, y, 1, 1);
@@ -77,6 +83,7 @@ export class WorldMap {
     const r = this.canvas.getBoundingClientRect(), v = this.view();
     return { x: Math.floor((e.clientX - r.left - v.x) / v.s), y: Math.floor((e.clientY - r.top - v.y) / v.s) };
   }
+  setGridVisible(visible) { this.showGrid = Boolean(visible); this.draw(); }
   setColor(color) { this.color = color; }
   setMode(mode) { this.mode = mode; }
   setBrush(size) { this.brush = Math.max(1, Math.min(8, Number(size) || 1)); }
