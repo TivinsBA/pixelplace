@@ -106,11 +106,21 @@ map.onZoom = zoom => {
 map.onZoom(map.zoom);
 map.onInspect = info => {
   const card=$("pixel-author-card"); if(!card)return;
-  $("pixel-author-name").textContent=info.username||"Неизвестный игрок";
+  const name=$("pixel-author-name");
+  name.textContent=info.username||"Неизвестный игрок";
+  name.dataset.userId=info.userId||"";
+  name.disabled=!info.userId;
   $("pixel-author-meta").textContent=`X ${info.x} · Y ${info.y} · ${info.color.toUpperCase()}`;
   card.hidden=false; clearTimeout(window.pixelAuthorTimer);
-  window.pixelAuthorTimer=setTimeout(()=>{card.hidden=true;},3200);
+  window.pixelAuthorTimer=setTimeout(()=>{card.hidden=true;},7000);
 };
+$("pixel-author-name")?.addEventListener("click",e=>{
+  const userId=e.currentTarget.dataset.userId;
+  if(!userId)return;
+  clearTimeout(window.pixelAuthorTimer);
+  $("pixel-author-card").hidden=true;
+  window.dispatchEvent(new CustomEvent("pixelplace:inspect-player",{detail:{userId,username:e.currentTarget.textContent.trim()}}));
+});
 map.onPick = hex => {
   const index = COLORS.findIndex(color => color.hex.toLowerCase() === hex.toLowerCase());
   if (index >= 0) setColor(index);
