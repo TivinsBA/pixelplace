@@ -1,4 +1,4 @@
-import { supabase } from "./supabase.js?v=20270102v129";
+import { supabase } from "./supabase.js?v=20270102v133";
 
 const $ = id => document.getElementById(id);
 const fmt = value => Number(value || 0).toLocaleString("ru-RU");
@@ -41,6 +41,8 @@ export class GameSystem {
       return;
     }
     const current=this.getAvailablePixels();
+    const removed=this.map?.setPendingLimit(current)||0;
+    if(removed)this.map.onChange();
     const put=(id,value)=>{const n=$(id);if(n)n.textContent=value;};
     put("game-pixels",fmt(current)+" / "+fmt(s.max_pixels)); put("available-count",fmt(current)); put("economy-pixels",fmt(current)+" / "+fmt(s.max_pixels));
     put("game-coins",fmt(s.coins)); put("economy-coins",fmt(s.coins));
