@@ -119,3 +119,12 @@ body{background:radial-gradient(ellipse at 50% -30%,#17414b 0,transparent 55%),#
 /* Compact gesture guide */
 #app .map-controls-hint{margin:9px 1px 0;color:#83a2a8;font-size:8px;line-height:1.55}
 @media(max-width:760px){#app .map-controls-hint{font-size:7px;line-height:1.45;margin-top:7px}}
+
+/* Clickable pixel author and safe staged placement */
+#app .pixel-author-card{pointer-events:auto;z-index:30}
+#app .pixel-author-link{display:inline-flex;align-items:center;gap:5px;max-width:45vw;padding:3px 0;border:0;background:transparent;color:#8df2cd;font:800 11px Manrope,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
+#app .pixel-author-link span{font-size:10px;opacity:.7}
+#app .pixel-author-link:disabled{opacity:.55;text-decoration:none;cursor:default}
+#app .pixel-author-link:focus-visible{outline:2px solid #8df2cd;outline-offset:3px;border-radius:4px}
+#app .map-bottom-actions #commit-pixels:not(:disabled){min-width:94px}
+#app .map-bottom-actions #commit-pixels:disabled{opacity:.38}
