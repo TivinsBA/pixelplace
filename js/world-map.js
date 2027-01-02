@@ -243,6 +243,6 @@ export class WorldMap {
       const comma = key.indexOf(","), x = Number(key.slice(0, comma)), y = Number(key.slice(comma + 1));
       c.fillStyle = color; c.fillRect(x, y, 1, 1);
     }
-    const a = document.createElement("a"); a.download = "pixelplace-world.png"; a.href = out.toDataURL("image/png"); a.click();
+    const a = document.createElement("a"); a.download = "pixelization-world.png"; a.href = out.toDataURL("image/png"); a.click();
   }
 }
