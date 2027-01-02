@@ -69,14 +69,14 @@
 <div class="profile-head"><div><span class="eyebrow">АККАУНТ PIXELIZATION</span><h2 id="profile-title">Твой профиль</h2></div><button id="profile-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
 <div class="profile-identity"><div class="profile-avatar" id="profile-avatar-letter">?</div><div><b id="profile-username">Игрок</b><small>Участник Pixelization</small></div></div>
 <div class="profile-detail"><span>ЛОГИН</span><b id="profile-login">—</b></div><div class="profile-detail"><span>ПОЧТА ДЛЯ СВЯЗИ</span><b id="profile-email">Не указана</b></div><div class="profile-detail"><span>МОИ ПИКСЕЛИ НА КАРТЕ</span><b id="profile-pixels">Загрузка…</b></div><div class="profile-detail"><span>ДАТА РЕГИСТРАЦИИ</span><b id="profile-created">—</b></div><div class="profile-detail" id="profile-clan-row" hidden><span>КЛАН</span><b><button type="button" id="profile-clan-link" class="text-link">—</button></b></div>
-<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-meta-row"><div class="profile-version">Версия сайта: <b id="site-version">0.131</b></div><div class="profile-connection"><span class="status-dot"></span><span id="connection-status" data-state="loading">Запуск приложения…</span></div></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
+<div class="profile-role" id="profile-role" hidden>♛ Владелец</div><div class="profile-meta-row"><div class="profile-version">Версия сайта: <b id="site-version">0.132</b></div><div class="profile-connection"><span class="status-dot"></span><span id="connection-status" data-state="loading">Запуск приложения…</span></div></div><button id="sign-out" class="sign-out-button" type="button">↪ Выйти из аккаунта</button>
 </div></section>
 
 <section id="admin-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="admin-title">
 <div class="modal-backdrop" id="admin-backdrop"></div><div class="profile-card admin-card">
 <div class="profile-head"><div><span class="eyebrow">PIXELIZATION · OWNER CONTROL</span><h2 id="admin-title">Панель владельца</h2></div><button id="admin-close" class="modal-close" type="button" aria-label="Закрыть">×</button></div>
 <p class="admin-intro">Доступ владельца подтверждён.</p>
-<div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.131</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
+<div class="admin-stats"><div><span>ВАШ РАНГ</span><b>Владелец</b></div><div><span>ВЕРСИЯ САЙТА</span><b>0.132</b></div><div><span>ПИКСЕЛЕЙ НА КАРТЕ</span><b id="admin-pixel-count">—</b></div></div>
 <div id="owner-brush-control" class="owner-brush-control" hidden><label for="owner-brush-size">Размер кисти владельца <b id="owner-brush-value">1 px</b></label><input id="owner-brush-size" type="range" min="1" max="8" step="1" value="1"><small>Только владелец может рисовать кистью до 8 пикселей.</small></div><div class="admin-users"><h3>Пользователи Pixelization</h3><div id="admin-user-list"><p class="community-muted">Нажми, чтобы загрузить список.</p></div></div><p class="admin-note">Панель владельца доступна только аккаунту qeo.</p>
 </div></section>
 <section id="community-modal" class="modal-layer" hidden role="dialog" aria-modal="true" aria-labelledby="community-title">
@@ -115,5 +115,5 @@ window.__pixelizationBootTimer = setTimeout(function(){
  }
 },12000);
 </script>
-<script type="module" src="js/app.js?v=20270102v131" onload="clearTimeout(window.__pixelizationBootTimer)" onerror="clearTimeout(window.__pixelizationBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
+<script type="module" src="js/app.js?v=20270102v132" onload="clearTimeout(window.__pixelizationBootTimer)" onerror="clearTimeout(window.__pixelizationBootTimer);document.getElementById('connection-status').textContent='Ошибка загрузки модулей';document.getElementById('connection-status').dataset.state='offline'"></script>
 </body></html>
