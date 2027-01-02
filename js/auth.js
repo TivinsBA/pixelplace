@@ -4,7 +4,7 @@ let mode="login",currentUser=null;
 const emailFor=name=>name.toLowerCase()+"@users.pixelplace.invalid";
 function message(t,error=false){
  const node=$("auth-message");
- if(!node){console.error("PixelPlace: отсутствует #auth-message",t);return;}
+ if(!node){console.error("Pixelization: отсутствует #auth-message",t);return;}
  node.textContent=t;node.style.color=error?"#ff929b":"#9bb0b5";
 }
 function setMode(m){mode=m;$("tab-register").classList.toggle("selected",m==="register");$("tab-login").classList.toggle("selected",m==="login");$("auth-submit").innerHTML=m==="register"?'Создать аккаунт <span>→</span>':'Войти <span>→</span>';$("auth-password").autocomplete=m==="register"?"new-password":"current-password";$("auth-email-label").hidden=m!=="register";$("auth-title").textContent=m==="register"?"Создай свой аккаунт":"Добро пожаловать";$("auth-intro").textContent=m==="register"?"Один аккаунт — и ты можешь оставить свой след на общей карте.":"Войди в свой аккаунт, чтобы рисовать на общей карте мира.";message(m==="register"?"Почта необязательна. Логин должен быть уникальным.":"Введи свой логин и пароль.");}
@@ -26,7 +26,7 @@ function showApp(user){
  if(app)app.hidden=false;
  const name=user.user_metadata?.username||user.email?.split("@")[0]||"Игрок";
  for(const [id,value] of [["user-name",name],["avatar-letter",name.slice(0,1).toUpperCase()],["profile-avatar-letter",name.slice(0,1).toUpperCase()],["profile-username",name],["profile-login",name],["profile-email",user.user_metadata?.contact_email||"Не указана"]]){
-  const node=$(id);if(node)node.textContent=value;else console.warn("PixelPlace: отсутствует #"+id);
+  const node=$(id);if(node)node.textContent=value;else console.warn("Pixelization: отсутствует #"+id);
  }
 }
 $("tab-register").onclick=()=>setMode("register");$("tab-login").onclick=()=>setMode("login");
