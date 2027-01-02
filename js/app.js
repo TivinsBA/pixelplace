@@ -103,6 +103,7 @@ map.onZoom = zoom => {
   $("zoom-label").textContent = label;
   if ($("footer-zoom")) $("footer-zoom").textContent = label;
 };
+map.onZoom(map.zoom);
 map.onInspect = info => {
   const card=$("pixel-author-card"); if(!card)return;
   $("pixel-author-name").textContent=info.username||"Неизвестный игрок";
